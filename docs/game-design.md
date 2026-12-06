@@ -7,7 +7,7 @@ Driftlands is a single-player, top-down 2D game about gathering, crafting and au
 - **Pitch:** every resource you collect by hand today becomes a machine doing it for you tomorrow.
 - **Inspiration:** Forager's gather, craft and unlock-islands loop. Factorio-style automation, but casual.
 - **Team:** Gert M. Eljas (producer), Tanel Metshein (programmer), Andre Olonen (game designer), Argo Luur (artist).
-- **How to read this doc:** **Built** means it works in the prototype on `main` today. **Planned** means it is the design for the MVP and is not in the game yet.
+- **How to read this doc:** **Built** means it works in the prototype today (the health, respawn and skeleton work is on the `feature/mobs` branch until it is merged). **Planned** means it is the design for the MVP and is not in the game yet.
 
 ## Rules & mechanics
 
@@ -30,10 +30,10 @@ The player moves on one grid of islands and does everything with one button: lef
 7. **Furnace (Built).** Burns wood (8 s per piece) only while smelting. 2 iron ore make 1 iron ingot in 4 s. The screen says why it is idle.
 8. **Automation (Built).** A drill next to a rock or iron rock mines 1 piece every 6 s, forever, without using the rock up. It pushes the piece into a machine next to it, otherwise keeps it in its own slot.
    - **The chain:** iron rock → drill → furnace → ingots. You only bring wood and collect ingots.
-9. **Health and combat (Planned).** 5 hearts. An enemy touching you takes 1 heart. Food restores 1 heart.
-10. **Respawn (Planned).** At 0 hearts you respawn at your base on the starting island with full hearts and keep your inventory. Penalty: you lose 10% of your coins.
+9. **Health and combat (Built, food Planned).** 5 hearts. An enemy touching you takes 1 heart. Food restores 1 heart (no food exists yet).
+10. **Respawn (Built).** At 0 hearts you respawn at your base on the starting island with full hearts and keep your inventory. Penalty: you lose 10% of your coins.
 11. **Islands (Planned).** You reach new islands by building a bridge to them. Each bridge costs coins.
-12. **Coins (Planned).** Enemies drop coins. A Market building sells items for coins.
+12. **Coins (Built, Market Planned).** Enemies drop coins, which fly to you when close. A Market building sells items for coins.
 13. **Droids (Planned).** A droid gathers on its island by itself and brings the items to you.
     - **No screen clutter:** a Droids menu hides, shrinks or recalls them all.
 
@@ -63,7 +63,7 @@ The prototype has 6 resources and 11 craftable items. 6 of the craftables are bu
 | Iron ore | Iron rocks, 2 per rock; a drill | Smelted into iron ingots | Built |
 | Gold ore | Gold rocks on island 2 | Smelted into gold ingots | Planned |
 | Berries | Berry bushes on the starting island | Food: restores 1 heart | Planned |
-| Coins | Enemies; selling at the Market | Bridges to new islands | Planned |
+| Coins | Enemies (built); selling at the Market (planned) | Bridges to new islands | Built (Market and bridges Planned) |
 
 **Craftable items**
 
@@ -85,7 +85,7 @@ The prototype has 6 resources and 11 craftable items. 6 of the craftables are bu
 
 ## NPCs and enemies
 
-The prototype has one helper (the droid), one enemy (the skeleton) and one boss (the Stone Golem). Only the skeleton exists today, as a training dummy that doesn't move.
+The prototype has one helper (the droid), one enemy (the skeleton) and one boss (the Stone Golem). Only the skeleton exists today.
 
 | Character | Where | Behaviour | Health and damage | Drops | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -133,7 +133,7 @@ The resource you gather by hand in one stage is automated in the next. Iron ore 
 
 ## Prototype status
 
-3 of the 7 MVP goals are done: the inventory, crafting and the automation chain are on `main`, merged through 3 pull requests and covered by 121 automated checks.
+4 of the 7 MVP goals are done: the inventory, crafting and the automation chain are on `main`, and respawn is built on `feature/mobs`.
 
 | MVP goal (one-pager) | Status |
 | --- | --- |
@@ -142,13 +142,21 @@ The resource you gather by hand in one stage is automated in the next. Iron ore 
 | One working automation chain (drill → furnace → ingots) | Done |
 | 2–3 islands | 1 island |
 | One droid with "no screen clutter" | Not started |
-| 1 basic enemy and 1 boss | Skeleton dummy only |
-| Respawn at base on death | Not started |
+| 1 basic enemy and 1 boss | Skeleton done, boss not started |
+| Respawn at base on death | Done |
 
 **Next implementation steps,** in order, each one pull request:
 
-- [ ] Health, the skeleton chasing and hitting you, respawn at base
-- [ ] Coins, the Market and berries
+- [x] Health, the skeleton chasing and hitting you, respawn at base
+- [ ] The Market and berries (coin drops are done)
 - [ ] Island 2 with gold rocks, the bridge, gold ingot and iron gear
 - [ ] The droid and the Droids menu
 - [ ] Island 3 and the Stone Golem, and the win screen
+
+**Not built yet, carried over from the old build plan** (small gaps, not MVP goals):
+
+- A chest, or any other way to move the furnace's ingots onward. The drill only feeds a machine next to it.
+- Saving and loading. Inventory, favorites and placed buildings are lost on exit (items already have an `id` for this).
+- Ground item drops. An item that does not fit in a full inventory is lost, with an "Inventory full!" message.
+- More furnace recipes. The only one is iron ingot, and furnaces take one input.
+- Audio, particles, screen shake, gamepad support and menus beyond inventory, crafting and machines.

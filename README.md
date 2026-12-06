@@ -52,7 +52,6 @@ Windows note: the project is set to Direct3D 12 (`project.godot`, `rendering_dev
 | `tileset.tres` | Ground tiles with water collision, plus the scene tiles: 1 tree, 2 rock, 3 iron rock |
 | `Tiny Adventure Pack Plus/` | Third-party art (no license file included, check its terms) |
 | `docs/` | `game-design.md` (the game design document) and its core loop picture |
-| `PLAN.md` | The build plan, decisions and what changed |
 | `addons/godot_mcp_toolkit/` | Optional editor plugin for AI assistants; disabled by default |
 
 ## Editing the island
