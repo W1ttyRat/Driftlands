@@ -1,5 +1,7 @@
 # Driftlands
 
+![Driftlands screenshot](docs/screenshot.png)
+
 2D top-down sandbox about gathering, crafting and automation (see `Forager v2 (1).pdf` for the one-pager, and [`docs/game-design.md`](docs/game-design.md) for the full game design: rules, items, enemies, core loop and progression). This repo holds the first small prototype.
 
 ## What the prototype does
