@@ -480,6 +480,12 @@ func test_droids() -> void:
 	var d2: Droid = get_tree().get_nodes_in_group("droids").filter(func(d: Node) -> bool: return d != d1)[0]
 	await fast_until(func() -> bool: return d1.state == Droid.State.GATHER and d2.state == Droid.State.GATHER, 20000)
 	check(d1.target != null and d2.target != null and d1.target != d2.target, "two droids work different trees or rocks")
+	# The player takes a droid's tree or rock from under it: it moves on, without engine errors.
+	var stolen: Node = d1.target
+	stolen.take_hit(99)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not is_instance_valid(stolen) and (d1.target == null or d1.target != stolen), "a droid whose target is gone picks another one")
 
 	# The Droids menu: R opens it, it counts them, and Small / Hidden apply to all of them.
 	hud._input(action_event("droids"))

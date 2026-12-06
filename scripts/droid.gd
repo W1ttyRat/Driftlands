@@ -101,7 +101,8 @@ func _process(delta: float) -> void:
 			elif global_position.distance_to(player.global_position) > FOLLOW * 1.5:
 				_fly_to(player.global_position, SPEED, delta, FOLLOW)
 		State.GO:
-			if not _alive(target):
+			if not _alive(target):  # gone: the player (or regrowth rules) took it first
+				target = null
 				_go(State.IDLE)
 			elif _fly_to(_spot(target), SPEED, delta, NEAR):
 				_go(State.GATHER)
@@ -143,7 +144,7 @@ func _collect(it: ItemData, n: int) -> void:
 ## The nearest tree or rock on its island that drops something and no other droid is after.
 func _find_target() -> Node2D:
 	var taken := get_tree().get_nodes_in_group("droids").filter(
-		func(d: Node) -> bool: return d != self).map(func(d: Node) -> Node: return d.target)
+		func(d: Node) -> bool: return d != self).map(func(d: Node) -> Variant: return d.target)  # Variant: may be freed
 	var best: Node2D = null
 	for o in island.objects.get_children():
 		if _alive(o) and o.drop != null and not taken.has(o):
