@@ -105,7 +105,7 @@ In the prototype you unlock abilities through items, not skill points. Each new 
 | Faster gathering | Craft a stone axe or pickaxe | Trees and rocks in 2 hits instead of 3 | Built |
 | Building | Craft a furnace | Place buildings and smelt ore into ingots | Built |
 | Automation | 3 iron ingots for a drill | Endless ore with no clicking | Built |
-| Selling | Build a Market | Turn spare items into coins | Planned |
+| Selling | Build a Market | Turn spare items into coins | Built |
 | New island | Coins for a bridge | Reach island 2 (gold, skeletons), then island 3 (the boss) | Planned |
 | Helpers | A gold ingot for a droid | Gathering happens without you | Planned |
 | Boss fight | Craft an iron sword | Damage the Stone Golem | Planned |
@@ -148,7 +148,7 @@ The resource you gather by hand in one stage is automated in the next. Iron ore 
 **Next implementation steps,** in order, each one pull request:
 
 - [ ] Health, the skeleton chasing and hitting you, respawn at base
-- [ ] Coins, the Market and berries
+- [ ] Coins, the Market (done) and berries
 - [x] Island 2 with gold rocks, the bridge and skeletons (gold ingot and iron gear still to do)
 - [ ] The droid and the Droids menu
 - [ ] Island 3 and the Stone Golem, and the win screen
