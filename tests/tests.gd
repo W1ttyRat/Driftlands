@@ -21,6 +21,11 @@ const FURNACE_RECIPE := preload("res://data/recipes/furnace.tres")
 const FURNACE_SCENE := preload("res://scenes/buildings/furnace.tscn")
 const DRILL_ITEM := preload("res://data/items/drill.tres")
 const DRILL_RECIPE := preload("res://data/recipes/drill.tres")
+const GOLD_INGOT := preload("res://data/items/gold_ingot.tres")
+const IRON_PICK := preload("res://data/items/iron_pickaxe.tres")
+const IRON_SWORD := preload("res://data/items/iron_sword.tres")
+const IRON_PICK_RECIPE := preload("res://data/recipes/iron_pickaxe.tres")
+const IRON_SWORD_RECIPE := preload("res://data/recipes/iron_sword.tres")
 
 var failures := 0
 var checks := 0
@@ -43,6 +48,7 @@ func _ready() -> void:
 	test_crafting_queue()
 	test_slot_rules()
 	await test_furnace()
+	test_iron_gold_gear()
 	await test_mobs()
 	await test_island_2()
 	await test_world()
@@ -228,6 +234,51 @@ func test_furnace() -> void:
 	check(full.count(FURNACE_ITEM) == 1 and full.count(INGOT) == 2 and full.count(WOOD) == 1 and full.count(IRON_ORE) == 2, "pick up returns the furnace and everything in it")
 	await get_tree().process_frame
 	check(not is_instance_valid(f), "the picked-up furnace is gone")
+	reset_player()
+
+# Gold ingot in the furnace, and the iron pickaxe and sword: recipes, sell value, damage.
+func test_iron_gold_gear() -> void:
+	var f: Node = FURNACE_SCENE.instantiate()
+	add_child(f)
+	f.set_process(false)
+	var inv: Inventory = f.inventory
+	inv.add(WOOD, 1)
+	check(inv.add(GOLD_ORE, 4) == 0 and inv.get_stack(1).item == GOLD_ORE, "gold ore goes into the furnace's smelt slot")
+	f._process(4.9)
+	check(inv.get_stack(2) == null, "no gold ingot before 5 s")
+	f._process(0.2)
+	check(inv.get_stack(2) != null and inv.get_stack(2).item == GOLD_INGOT and inv.get_stack(1).count == 2, "2 gold ore make 1 gold ingot in 5 s")
+	check(f.info().contains("Gold Ore -> 1 Gold Ingot"), "the furnace screen lists the gold smelt")
+	f.free()
+	check(GOLD_INGOT.sell_value > 2 * GOLD_ORE.sell_value, "a gold ingot sells for more than the 2 ore it took")
+	var market: Node = load("res://scenes/buildings/market.tscn").instantiate()
+	add_child(market)
+	check(market.inventory.add(GOLD_INGOT, 1) == 0 and market.info().contains("gold ingot 25"), "the Market takes gold ingots and its help text lists their price")
+	market.free()
+
+	var book: Array = Crafting.BOOK.recipes
+	check(book.has(IRON_PICK_RECIPE) and book.has(IRON_SWORD_RECIPE), "the iron pickaxe and sword are in the crafting menu")
+	check(IRON_PICK_RECIPE.category == Recipe.Category.TOOLS and IRON_SWORD_RECIPE.category == Recipe.Category.WEAPONS, "pickaxe under Tools, sword under Weapons")
+	reset_player()
+	PlayerData.give(INGOT, 3)
+	PlayerData.give(WOOD, 2)
+	check(IRON_PICK_RECIPE.by_hand() and IRON_PICK_RECIPE.max_crafts(PlayerData.inventory) == 1 and IRON_SWORD_RECIPE.max_crafts(PlayerData.inventory) == 1, "3 iron ingots + 2 wood pay for one of them, by hand")
+	check(Crafting.enqueue(IRON_SWORD_RECIPE, 1), "queue an iron sword")
+	Crafting._process(4.1)
+	check(PlayerData.inventory.count(IRON_SWORD) == 1 and PlayerData.inventory.count(INGOT) == 0, "the iron sword arrives after 4 s")
+
+	var player: Node = load("res://scenes/player.tscn").instantiate()
+	var gold_rock: Node = load("res://scenes/gold_rock.tscn").instantiate()
+	var skeleton: Node = load("res://scenes/skeleton.tscn").instantiate()
+	reset_player()
+	PlayerData.give(IRON_PICK)
+	check(player._damage_to(gold_rock) == 3, "the iron pickaxe hits a gold rock for 3 (gold rock: 2 swings instead of 3)")
+	check(player._damage_to(skeleton) == 1, "the pickaxe does nothing special to a skeleton")
+	reset_player()
+	PlayerData.give(IRON_SWORD)
+	check(player._damage_to(skeleton) >= skeleton.hits, "the iron sword kills a skeleton in one hit")
+	for n in [player, gold_rock, skeleton]:
+		n.free()
 	reset_player()
 
 # --- Mobs ----------------------------------------------------------------
@@ -434,18 +485,22 @@ func test_world() -> void:
 	check(grid.get_child_count() == Crafting.recipes().size(), "All shows every recipe")
 	crafting._categories[Recipe.Category.TOOLS].button_pressed = true
 	await get_tree().process_frame
-	check(grid.get_child_count() == 2, "Tools shows the axe and the pickaxe")
+	check(grid.get_child_count() == 3, "Tools shows the axe and both pickaxes")
 	search.text = "pick"
 	search.text_changed.emit("pick")
 	await get_tree().process_frame
-	check(grid.get_child_count() == 1 and grid.get_child(0).tooltip_text == "Stone Pickaxe", "search finds the pickaxe")
+	check(grid.get_child_count() == 2, "search finds both pickaxes")
+	search.text = "stone pick"
+	search.text_changed.emit("stone pick")
+	await get_tree().process_frame
+	check(grid.get_child_count() == 1 and grid.get_child(0).tooltip_text == "Stone Pickaxe", "a longer search finds just the stone pickaxe")
 	search.text = "zzz"
 	search.text_changed.emit("zzz")
 	await get_tree().process_frame
 	check(grid.get_child_count() == 0 and crafting.find_child("NoMatches", true, false).visible, "search with no hits says so")
 	crafting._categories[Recipe.Category.WEAPONS].button_pressed = true
 	await get_tree().process_frame
-	check(search.text == "" and grid.get_child_count() == 1, "picking a category clears the search")
+	check(search.text == "" and grid.get_child_count() == 2, "picking a category clears the search (Weapons: both swords)")
 
 	crafting._categories[Recipe.Category.TOOLS].button_pressed = true
 	await get_tree().process_frame

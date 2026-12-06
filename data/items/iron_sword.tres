@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/icons/iron_sword.png" id="1_isicon"]
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = &"iron_sword"
+name = "Iron Sword"
+icon = ExtResource("1_isicon")
+description = "Kills a skeleton in one hit."
+kind = 0
+max_stack = 1
+tool_type = "sword"
+power = 3
