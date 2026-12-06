@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/tree.tscn" id="2_p0366"]
 [ext_resource type="PackedScene" path="res://scenes/rock.tscn" id="3_hobn4"]
 [ext_resource type="PackedScene" path="res://scenes/iron_rock.tscn" id="4_iron"]
+[ext_resource type="PackedScene" path="res://scenes/gold_rock.tscn" id="5_gold"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_mjrc7"]
 texture = ExtResource("1_14fb3")
@@ -54,6 +55,7 @@ texture = ExtResource("1_14fb3")
 scenes/1/scene = ExtResource("2_p0366")
 scenes/2/scene = ExtResource("3_hobn4")
 scenes/3/scene = ExtResource("4_iron")
+scenes/4/scene = ExtResource("5_gold")
 
 [resource]
 physics_layer_0/collision_layer = 1
