@@ -45,8 +45,8 @@ func _physics_process(delta: float) -> void:
 		use(_aim())
 	want_attack = false
 
-## A mob touched the player. Returns false while the short grace period after a hit is running.
-func hurt(from: Vector2) -> bool:
+## A mob touched the player (or the Golem hit it, for `amount` hearts). Returns false while the short grace period after a hit is running.
+func hurt(from: Vector2, amount := 1) -> bool:
 	if invulnerable > 0.0:
 		return false
 	invulnerable = 1.0
@@ -54,7 +54,7 @@ func hurt(from: Vector2) -> bool:
 	var tw := create_tween().set_loops(5)
 	tw.tween_property(sprite, "modulate:a", 0.3, 0.1)
 	tw.tween_property(sprite, "modulate:a", 1.0, 0.1)
-	if PlayerData.damage():
+	if PlayerData.damage(amount):
 		global_position = spawn_point
 		knock = Vector2.ZERO
 	return true

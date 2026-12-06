@@ -28,6 +28,7 @@ const IRON_PICK_RECIPE := preload("res://data/recipes/iron_pickaxe.tres")
 const IRON_SWORD_RECIPE := preload("res://data/recipes/iron_sword.tres")
 const DROID_ITEM := preload("res://data/items/droid.tres")
 const DROID_RECIPE := preload("res://data/recipes/droid.tres")
+const GOLEM_CORE := preload("res://data/items/golem_core.tres")
 
 var failures := 0
 var checks := 0
@@ -54,6 +55,7 @@ func _ready() -> void:
 	await test_mobs()
 	await test_island_2()
 	await test_droids()
+	await test_golem()
 	await test_world()
 	check(world_done, "the world play-through ran to the end (no script error)")
 	print("%d/%d checks passed" % [checks - failures, checks])
@@ -396,6 +398,7 @@ func test_island_2() -> void:
 	Input.action_release("move_right")
 	check(player.global_position.x > world.cell_center(Vector2i(20, 5)).x, "the player walks across the finished bridge")
 	world.get_node("Skeleton").free()  # it would hurt and push the player mid-swing
+	player.knock = Vector2.ZERO  # a touch on the bridge walk would still push them off the rock
 	var gold: Array = world.islands[1].objects.get_children().filter(func(n: Node) -> bool: return n.drop == GOLD_ORE)
 	check(gold.size() >= 1, "island 2 has gold rocks")
 	reset_player()
@@ -536,6 +539,153 @@ func test_droids() -> void:
 	await get_tree().process_frame
 	check(not menu.visible and not PlayerData.menu_open, "R closes the Droids menu")
 	Droid.view = Droid.View.NORMAL
+	world.queue_free()
+	await get_tree().process_frame
+	reset_player()
+
+# --- Island 3 and the Stone Golem --------------------------------------------
+
+func test_golem() -> void:
+	reset_player()
+	PlayerData.coins = 0
+	PlayerData.has_won = false
+	PlayerData.health = PlayerData.MAX_HEALTH
+	var world: Node = load("res://scenes/world.tscn").instantiate()
+	add_child(world)
+	for i in 5:
+		await get_tree().physics_frame
+	var spawner: Node = world.get_node("Spawner")
+	spawner.set_process(false)
+	for m in get_tree().get_nodes_in_group("mobs"):
+		m.free()
+	var player: Node2D = world.get_node("Player")
+	var hud: CanvasLayer = world.get_node("HUD")
+	var golem: Golem = world.get_node("Golem")
+	var shots := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shots="):
+			shots = arg.trim_prefix("--shots=")
+	var notices: Array[String] = []
+	var listen := func(t: String) -> void: notices.append(t)
+	PlayerData.notice.connect(listen)
+
+	# Island 3: an arena past island 2, across water, where nothing regrows and no skeleton appears.
+	var arena: Node2D = world.islands[2]
+	check(world.islands.size() == 3 and arena.arena and world.island_at(Vector2i(41, 5)) == arena, "island 3 is the arena")
+	check(world.is_land(Vector2i(36, 5)) and not world.is_land(Vector2i(33, 5)) and world.is_land(Vector2i(30, 5)), "water between island 2 and island 3 (a bridge to build)")
+	check(arena.objects.get_used_cells().is_empty(), "the arena is bare")
+	spawner._time = spawner.interval
+	spawner._process(0.01)
+	check(arena.objects.get_used_cells().is_empty(), "nothing regrows in the arena")
+	for i in 20:
+		spawner.spawn_mob()
+	check(get_tree().get_nodes_in_group("mobs").all(func(m: Node2D) -> bool: return world.island_at(world.cell_at(m.global_position)) != arena), "no skeletons spawn in the arena")
+	for m in get_tree().get_nodes_in_group("mobs"):
+		m.free()
+	check(world.island_at(world.cell_at(golem.global_position)) == arena, "the Golem stands on island 3")
+
+	# It sleeps until you come close; then the boss bar shows.
+	await get_tree().process_frame
+	check(golem.state == Golem.State.SLEEP and not hud.boss_bar.visible, "the Golem sleeps and there is no boss bar")
+	player.global_position = golem.global_position + Vector2(-70, 0)
+	for i in 3:
+		await get_tree().physics_frame
+	await get_tree().process_frame
+	check(golem.awake() and hud.boss_bar.visible, "coming close wakes it and shows the boss bar")
+	golem.set_physics_process(false)  # driven by hand from here
+	player.set_physics_process(false)
+
+	# Only the iron sword hurts it.
+	reset_player()
+	PlayerData.give(SWORD)
+	golem.take_hit(player._damage_to(golem))
+	check(golem.hits == 30 and notices.has("Clink! Only an iron sword hurts the Golem."), "a stone sword only clinks, and says why")
+	golem.take_hit(1)
+	check(golem.hits == 30, "bare hands do nothing")
+	reset_player()
+	PlayerData.give(IRON_SWORD)
+	golem.take_hit(player._damage_to(golem))
+	check(golem.hits == 27, "the iron sword hits it for 3")
+
+	# Slam: shown for a second, then 2 hearts if you are inside the circle.
+	player.global_position = golem.global_position + Vector2(-20, 0)
+	player.invulnerable = 0.0
+	golem._start(Golem.State.SLAM)
+	golem._physics_process(Golem.SLAM_WINDUP * 0.5)
+	check(PlayerData.health == 5 and golem.state == Golem.State.SLAM, "nothing lands during the slam's wind-up")
+	if shots != "":
+		await save_shot(shots + "/golem_slam.png")
+	golem._physics_process(Golem.SLAM_WINDUP * 0.6)
+	check(PlayerData.health == 3 and golem.state == Golem.State.CHASE, "the slam takes 2 hearts inside the circle")
+	player.global_position = golem.global_position + Vector2(-Golem.SLAM_RADIUS - 8, 0)
+	player.invulnerable = 0.0
+	golem._start(Golem.State.SLAM)
+	golem._physics_process(Golem.SLAM_WINDUP + 0.1)
+	check(PlayerData.health == 3, "stepping out of the circle dodges it")
+
+	# Throw: a boulder lands where you stood, a second later.
+	player.invulnerable = 0.0
+	var boulder: Node2D = golem.throw_at(player.global_position)
+	if shots != "":
+		for i in 30:
+			await get_tree().process_frame
+		await save_shot(shots + "/golem_throw.png")
+	await fast_until(func() -> bool: return boulder.landed, 3000)
+	check(PlayerData.health == 2, "a boulder that lands on you takes 1 heart")
+	player.invulnerable = 0.0
+	boulder = golem.throw_at(player.global_position + Vector2(40, 0))
+	await fast_until(func() -> bool: return boulder.landed, 3000)
+	check(PlayerData.health == 2, "a boulder that lands next to you misses")
+
+	# At half health it calls 2 skeletons, once.
+	for i in 4:
+		golem.take_hit(3)
+	check(golem.hits == 15 and get_tree().get_nodes_in_group("mobs").size() == 2 and notices.has("The Golem calls for help!"), "at half health it calls 2 skeletons")
+	golem.take_hit(3)
+	check(get_tree().get_nodes_in_group("mobs").size() == 2, "only once")
+	get_tree().get_nodes_in_group("mobs")[0].free()  # one killed, one still about
+
+	# Dying resets the fight: full health, asleep at home. So does running off the island.
+	golem.global_position += Vector2(10, 10)
+	player.invulnerable = 0.0
+	player.hurt(golem.global_position, 5)
+	check(golem.state == Golem.State.SLEEP and golem.hits == 30 and golem.global_position == golem.home and not golem.summoned, "the player dying resets the Golem")
+	await get_tree().process_frame
+	check(get_tree().get_nodes_in_group("mobs").is_empty() and golem.minions.is_empty(), "and the skeletons it called go away, so retries don't pile them up")
+	check(player.global_position == player.spawn_point and PlayerData.health == 5, "and the player is back at base with full hearts")
+	golem.state = Golem.State.CHASE
+	golem.hits = 12
+	player.global_position = golem.home + Vector2(-Golem.LEASH - 10, 0)
+	golem._physics_process(0.016)
+	check(golem.state == Golem.State.SLEEP and golem.hits == 30, "leaving the island resets it too")
+
+	# Beating it: the Golem core, 50 coins, and the win screen, which Keep playing closes.
+	golem.state = Golem.State.CHASE
+	golem.hits = 3
+	reset_player()
+	PlayerData.give(IRON_SWORD)
+	PlayerData.coins = 0
+	golem.take_hit(player._damage_to(golem))
+	await get_tree().process_frame
+	var win: Control = hud.get_node("WinScreen")
+	check(golem.state == Golem.State.DEAD and PlayerData.has_won, "the iron sword beats the Golem")
+	check(PlayerData.inventory.count(GOLEM_CORE) == 1 and PlayerData.coins == 50, "it gives the Golem core and 50 coins")
+	check(win.visible and PlayerData.menu_open and (win.find_child("Time", true, false) as Label).text.begins_with("You defeated the Stone Golem after"), "the win screen shows, with the play time")
+	if shots != "":
+		await save_shot(shots + "/win.png")
+	(win.find_child("KeepPlaying", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	check(not win.visible and not PlayerData.menu_open, "Keep playing closes it and the game goes on")
+	PlayerData.win()
+	await get_tree().process_frame
+	check(not win.visible, "the win screen shows only once")
+	await fast_until(func() -> bool: return world.get_node_or_null("Golem") == null, 3000)  # not the freed golem itself
+	await get_tree().process_frame
+	check(not is_instance_valid(golem) and not hud.boss_bar.visible, "the Golem crumbles and the boss bar goes")
+
+	PlayerData.notice.disconnect(listen)
+	PlayerData.has_won = false
+	PlayerData.coins = 0
 	world.queue_free()
 	await get_tree().process_frame
 	reset_player()
