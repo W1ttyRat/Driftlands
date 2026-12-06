@@ -90,7 +90,7 @@ The prototype has one helper (the droid), one enemy (the skeleton) and one boss 
 | Character | Where | Behaviour | Health and damage | Drops | Status |
 | --- | --- | --- | --- | --- | --- |
 | Droid (helper) | Follows you; works on the island where you place it | Walks to the nearest tree or rock, gathers it, carries up to 10 items back to you, repeats. Hidden, shrunk or recalled from the Droids menu | Can't be hurt | — | Planned |
-| Skeleton (enemy) | Island 2, around the gold rocks | Wanders. Within 5 cells it chases you; touching you costs 1 heart, then it backs off 1 s | 3 hits by hand, 2 with a stone sword | 2–4 coins | Built |
+| Skeleton (enemy) | Islands 1 and 2 (island 1 is where you earn the coins for the bridge), around the gold rocks on island 2 | Wanders. Within 5 cells it chases you; touching you costs 1 heart, then it backs off 1 s | 3 hits by hand, 2 with a stone sword | 2–4 coins | Built |
 | Stone Golem (boss) | Island 3, alone in an arena | Slams the ground (a telegraphed circle, 2 hearts); throws rocks at you; at half health calls 2 skeletons | 30 health; only the iron sword (3 per hit) hurts it | Golem core (the win) and 50 coins | Planned |
 
 - **Balanced combat curve:** skeletons on later islands get more health instead of new enemies being added. The Golem is tuned for a player with an iron sword and about 10 berries.

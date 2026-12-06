@@ -267,7 +267,10 @@ func test_mobs() -> void:
 	check(PlayerData.coins >= 2 and PlayerData.coins <= 4, "a dead skeleton drops 2-4 coins the player picks up (got %d)" % PlayerData.coins)
 	check(not is_instance_valid(mob) or mob.is_queued_for_deletion(), "the skeleton is gone")
 	var spawner: Node = world.get_node("Spawner")
-	check(spawner.spawn_mob() and get_tree().get_nodes_in_group("mobs").size() == 1, "the spawner puts a new skeleton on the island")
+	check(spawner.spawn_mob() and get_tree().get_nodes_in_group("mobs").size() == 1, "the spawner puts a new skeleton on island 1")
+	spawner._mob_time = spawner.mob_interval
+	spawner._process(0.0)
+	check(spawner._mobs_on(0) == 2, "the timed spawn adds a skeleton on island 1 so the player can earn bridge coins")
 	world.queue_free()
 	await get_tree().process_frame
 	PlayerData.coins = 0
@@ -307,9 +310,9 @@ func test_island_2() -> void:
 	for m in get_tree().get_nodes_in_group("mobs"):
 		check(island_2.data.get_cell_source_id(world.cell_at(m.global_position)) != -1, "skeletons start on island 2")
 	for i in 10:
-		spawner.spawn_mob()
+		spawner.spawn_mob(1)
 	for m in get_tree().get_nodes_in_group("mobs"):
-		check(island_2.data.get_cell_source_id(world.cell_at(m.global_position)) != -1, "new skeletons appear on island 2 only")
+		check(island_2.data.get_cell_source_id(world.cell_at(m.global_position)) != -1, "skeletons spawned for island 2 appear on island 2")
 	world.queue_free()
 	await get_tree().process_frame
 	PlayerData.coins = 0
