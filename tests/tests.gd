@@ -11,6 +11,7 @@ const SWORD := preload("res://data/items/stone_sword.tres")
 const PICK_RECIPE := preload("res://data/recipes/stone_pickaxe.tres")
 const AXE_RECIPE := preload("res://data/recipes/stone_axe.tres")
 const IRON_ORE := preload("res://data/items/iron_ore.tres")
+const GOLD_ORE := preload("res://data/items/gold_ore.tres")
 const INGOT := preload("res://data/items/iron_ingot.tres")
 const FURNACE_ITEM := preload("res://data/items/furnace.tres")
 const FURNACE_RECIPE := preload("res://data/recipes/furnace.tres")
@@ -40,6 +41,7 @@ func _ready() -> void:
 	test_slot_rules()
 	await test_furnace()
 	await test_mobs()
+	await test_island_2()
 	await test_world()
 	check(world_done, "the world play-through ran to the end (no script error)")
 	print("%d/%d checks passed" % [checks - failures, checks])
@@ -265,6 +267,48 @@ func test_mobs() -> void:
 	check(not is_instance_valid(mob) or mob.is_queued_for_deletion(), "the skeleton is gone")
 	var spawner: Node = world.get_node("Spawner")
 	check(spawner.spawn_mob() and get_tree().get_nodes_in_group("mobs").size() == 1, "the spawner puts a new skeleton on the island")
+	world.queue_free()
+	await get_tree().process_frame
+	PlayerData.coins = 0
+
+# --- Island 2: bridge, gold rocks, skeletons ----------------------------------
+
+func test_island_2() -> void:
+	reset_player()
+	PlayerData.coins = 0
+	var world: Node = load("res://scenes/world.tscn").instantiate()
+	add_child(world)
+	for i in 5:
+		await get_tree().physics_frame
+	var spawner: Node = world.get_node("Spawner")
+	spawner.set_process(false)
+	var bridge: Node = world.get_node("Bridge")
+	var gap: Vector2i = bridge.cells[0]
+	check(not world.is_land(gap) and world.is_land(Vector2i(14, 5)) and world.is_land(Vector2i(20, 5)), "island 2 is separate land across the water")
+	check(not bridge.interact() and not world.is_land(gap), "the bridge needs coins")
+	PlayerData.coins = bridge.cost + 3
+	check(bridge.interact() and PlayerData.coins == 3 and world.is_land(gap), "with coins the bridge is built and paid for")
+	await get_tree().process_frame
+	check(not is_instance_valid(bridge) or bridge.is_queued_for_deletion(), "the sign is gone after building")
+	var gold: Array = world.objects.get_children().filter(func(n: Node) -> bool: return n.drop == GOLD_ORE)
+	check(gold.size() >= 1, "island 2 has gold rocks")
+	var player: Node2D = world.get_node("Player")
+	reset_player()
+	await stand_next_to(player, gold[0])
+	for i in 4:
+		await swing(player, "right")
+	check(PlayerData.inventory.count(GOLD_ORE) == 0, "a gold rock takes 5 hits by hand")
+	await swing(player, "right")
+	check(PlayerData.inventory.count(GOLD_ORE) == 2, "a gold rock gives 2 gold ore")
+	var island_2: Rect2i = world.islands[1]
+	var before: int = world.objects.get_used_cells().filter(island_2.has_point).size()
+	check(spawner.spawn(1) and world.objects.get_used_cells().filter(island_2.has_point).size() == before + 1, "regrowth works on island 2")
+	for m in get_tree().get_nodes_in_group("mobs"):
+		check(island_2.has_point(world.cell_at(m.global_position)), "skeletons start on island 2")
+	for i in 10:
+		spawner.spawn_mob()
+	for m in get_tree().get_nodes_in_group("mobs"):
+		check(island_2.has_point(world.cell_at(m.global_position)), "new skeletons appear on island 2 only")
 	world.queue_free()
 	await get_tree().process_frame
 	PlayerData.coins = 0
