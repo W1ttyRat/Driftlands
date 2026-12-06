@@ -55,4 +55,4 @@ func working_text() -> String:
 	return "You have %d coins." % PlayerData.coins
 
 func info() -> String:
-	return "Pays: wood 1, stone 1, iron ore 3, iron ingot 8, gold ore 10, gold ingot 25. Craft bridge blocks for coins in the crafting menu (Q)."
+	return "Pays: wood 1, stone 1, iron ore 3, iron ingot 8, gold ore 10, gold ingot 25, berries 1. Craft bridge blocks for coins in the crafting menu (Q)."

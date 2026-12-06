@@ -97,12 +97,15 @@ func _damage_to(target: Node) -> int:
 		return tool.power
 	return 1
 
-## A click toward `face`: opens a building there (the furnace), otherwise swings.
+## A click toward `face`: opens a building there (the furnace); otherwise eats the held food if
+## hearts are missing; otherwise swings.
 func use(face: String) -> void:
 	for t in _targets(face):
 		if t.has_method("interact"):
 			t.interact()
 			return
+	if PlayerData.eat():
+		return
 	_swing(face)
 
 func _swing(face: String) -> void:

@@ -39,7 +39,7 @@ func bag_slots() -> Array:
 func is_hotbar(i: int) -> bool:
 	return i < HOTBAR
 
-## New tools and buildings go to the hotbar first so they are ready to use; resources go to the
+## New tools, buildings and food go to the hotbar first so they are ready to use; resources go to the
 ## bag first, so wood and stone do not push into the slots you set up.
 func fill_order(item: ItemData) -> Array:
 	if item.kind != ItemData.Kind.RESOURCE:
@@ -86,6 +86,16 @@ func damage(n := 1) -> bool:
 	health_changed.emit()
 	coins_changed.emit()
 	died.emit(lost)
+	return true
+
+## Eats one of the held food if the player is missing hearts. Returns false (nothing eaten) otherwise.
+func eat() -> bool:
+	var item := held()
+	if item == null or item.kind != ItemData.Kind.FOOD or health >= MAX_HEALTH:
+		return false
+	inventory.take(selected)
+	health = mini(health + item.heals, MAX_HEALTH)
+	health_changed.emit()
 	return true
 
 func select(i: int) -> void:
