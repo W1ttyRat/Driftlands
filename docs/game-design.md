@@ -13,7 +13,7 @@ Driftlands is a single-player, top-down 2D game about gathering, crafting and au
 
 The player moves on one grid of islands and does everything with one button: left click swings, opens or places, depending on what is held and what is under the cursor.
 
-1. **Movement (Built).** W A S D, 70 px/s. Water blocks you. You stand still while a menu is open.
+1. **Movement (Built).** W A S D, 70 px/s. Water blocks you. You stand still while a menu is open, but the game keeps running: skeletons still move and can hurt you, and machines keep working. This is a deliberate decision, not a bug (no pause).
 2. **Gathering (Built).** Left click swings toward the cursor in 4 directions. The target gets a white outline. Trees, rocks and enemies take 3 hits by hand, 2 with the matching stone tool. Iron rocks take 4 hits.
    - A tree gives 3 wood. A rock gives 3 stone. An iron rock gives 2 iron ore.
    - **Tools:** the axe is strong against trees, the pickaxe against rocks and the sword against enemies. Anything else does 1 damage.
@@ -90,7 +90,7 @@ The prototype has one helper (the droid), one enemy (the skeleton) and one boss 
 | Character | Where | Behaviour | Health and damage | Drops | Status |
 | --- | --- | --- | --- | --- | --- |
 | Droid (helper) | Follows you; works on the island where you place it | Walks to the nearest tree or rock, gathers it, carries up to 10 items back to you, repeats. Hidden, shrunk or recalled from the Droids menu | Can't be hurt | — | Planned |
-| Skeleton (enemy) | Island 2, around the gold rocks | Wanders. Within 5 cells it chases you; touching you costs 1 heart, then it backs off 1 s | 3 hits by hand, 2 with a stone sword | 2–4 coins | Built as a dummy; AI planned |
+| Skeleton (enemy) | Island 2, around the gold rocks | Wanders. Within 5 cells it chases you; touching you costs 1 heart, then it backs off 1 s | 3 hits by hand, 2 with a stone sword | 2–4 coins | Built (also spawns on island 1 for now) |
 | Stone Golem (boss) | Island 3, alone in an arena | Slams the ground (a telegraphed circle, 2 hearts); throws rocks at you; at half health calls 2 skeletons | 30 health; only the iron sword (3 per hit) hurts it | Golem core (the win) and 50 coins | Planned |
 
 - **Balanced combat curve:** skeletons on later islands get more health instead of new enemies being added. The Golem is tuned for a player with an iron sword and about 10 berries.

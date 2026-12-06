@@ -9,14 +9,25 @@ extends Node
 @export var interval := 6.0
 @export var max_resources := 14
 
+## Skeletons come back too, so there is always something to fight for coins.
+@export var mob_scene: PackedScene
+@export var mob_interval := 20.0
+@export var max_mobs := 2
+
 const SOURCE := 1
 
 @onready var world: Node2D = get_parent()
 @onready var player: Node2D = world.get_node("Player")
 
 var _time := 0.0
+var _mob_time := 0.0
 
 func _process(delta: float) -> void:
+	_mob_time += delta
+	if _mob_time >= mob_interval:
+		_mob_time = 0.0
+		if mob_scene and get_tree().get_nodes_in_group("mobs").size() < max_mobs:
+			spawn_mob()
 	_time += delta
 	if _time < interval:
 		return
@@ -31,6 +42,17 @@ func spawn() -> bool:
 	if cells.is_empty():
 		return false
 	world.objects.set_cell(cells.pick_random(), SOURCE, Vector2i.ZERO, _pick())
+	return true
+
+## Puts a mob on a free land cell at least 5 cells from the player. Returns false if none was free.
+func spawn_mob() -> bool:
+	var cells: Array = world.data.get_used_cells().filter(func(c: Vector2i) -> bool:
+		return world.is_free(c) and world.cell_center(c).distance_to(player.global_position) > 80.0)
+	if cells.is_empty():
+		return false
+	var mob: Node2D = mob_scene.instantiate()
+	world.add_child(mob)
+	mob.global_position = world.cell_center(cells.pick_random())
 	return true
 
 func _pick() -> int:

@@ -17,7 +17,42 @@ func _ready() -> void:
 		open(machine))
 	machine.close_requested.connect(open.bind(null))
 	PlayerData.gained.connect(func(item: ItemData, n: int) -> void: toast("+%d %s" % [n, item.name]))
+	_build_status()
+	PlayerData.died.connect(func(lost: int) -> void: toast("You died, back at base (-%d coins)" % lost))
 	PlayerData.inventory_full.connect(func(_item: ItemData) -> void: toast("Inventory full!"))
+
+## Hearts and the coin counter, top left.
+func _build_status() -> void:
+	var box := HBoxContainer.new()
+	box.position = Vector2(16, 16)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	var hearts: Array[TextureRect] = []
+	for i in PlayerData.MAX_HEALTH:
+		var h := TextureRect.new()
+		h.texture = load("res://Tiny Adventure Pack Plus/Other/Items/Misc/Heart.png")
+		h.custom_minimum_size = Vector2(28, 28)
+		h.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		h.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		box.add_child(h)
+		hearts.append(h)
+	var coin := TextureRect.new()
+	coin.texture = load("res://Tiny Adventure Pack Plus/Other/Items/Misc/Coin.png")
+	coin.custom_minimum_size = Vector2(20, 28)
+	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var count := Label.new()
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(12, 0)
+	for n in [spacer, coin, count]:
+		box.add_child(n)
+	var refresh := func() -> void:
+		for i in hearts.size():
+			hearts[i].modulate = Color.WHITE if i < PlayerData.health else Color(0.2, 0.2, 0.2, 0.6)
+		count.text = str(PlayerData.coins)
+	PlayerData.health_changed.connect(refresh)
+	PlayerData.coins_changed.connect(refresh)
+	refresh.call()
 
 # _input, not _unhandled_input: with a menu open the GUI would eat Tab for focus changes.
 func _input(event: InputEvent) -> void:

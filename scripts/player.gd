@@ -12,17 +12,23 @@ var facing := "down"
 var swinging := false
 var want_attack := false
 var hovered: Array = []
+var invulnerable := 0.0
+var knock := Vector2.ZERO
+## Where the player respawns after dying. Starts at the scene position; set it to move the base (a bed, a new island).
+@onready var spawn_point := global_position
 @onready var sprite: AnimatedSprite2D = $Sprite
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
 		want_attack = true
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	invulnerable = maxf(invulnerable - delta, 0.0)
 	var dir := Vector2.ZERO
 	if not PlayerData.menu_open:
 		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = dir * SPEED
+	velocity = dir * SPEED + knock
+	knock = knock.move_toward(Vector2.ZERO, 500.0 * delta)
 	move_and_slide()
 	if not swinging:
 		if dir != Vector2.ZERO:
@@ -35,6 +41,20 @@ func _physics_process(_delta: float) -> void:
 	if want_attack and not swinging and not placing:
 		use(_aim())
 	want_attack = false
+
+## A mob touched the player. Returns false while the short grace period after a hit is running.
+func hurt(from: Vector2) -> bool:
+	if invulnerable > 0.0:
+		return false
+	invulnerable = 1.0
+	knock = (global_position - from).normalized() * 160.0
+	var tw := create_tween().set_loops(5)
+	tw.tween_property(sprite, "modulate:a", 0.3, 0.1)
+	tw.tween_property(sprite, "modulate:a", 1.0, 0.1)
+	if PlayerData.damage():
+		global_position = spawn_point
+		knock = Vector2.ZERO
+	return true
 
 func _snap(v: Vector2) -> String:
 	if abs(v.x) > abs(v.y):

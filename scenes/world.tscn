@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/world.gd" id="1_4mrxx"]
 [ext_resource type="TileSet" path="res://tileset.tres" id="2_7r4gi"]
 [ext_resource type="PackedScene" path="res://scenes/skeleton.tscn" id="3_w7kh3"]
-[ext_resource type="Script" path="res://scripts/hittable.gd" id="4_e3hyu"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="5_q5onr"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="6_jhx03"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="7_o8fc1"]
@@ -33,9 +32,8 @@ collision_enabled = false
 [node name="Buildings" type="Node2D" parent="."]
 y_sort_enabled = true
 
-[node name="Skeleton" type="StaticBody2D" parent="." unique_id=339870682 instance=ExtResource("3_w7kh3")]
+[node name="Skeleton" parent="." unique_id=339870682 instance=ExtResource("3_w7kh3")]
 position = Vector2(184, 136)
-script = ExtResource("4_e3hyu")
 
 [node name="Player" type="CharacterBody2D" parent="." unique_id=230953515 instance=ExtResource("5_q5onr")]
 position = Vector2(136, 104)
@@ -47,6 +45,7 @@ script = ExtResource("9_placer")
 
 [node name="Spawner" type="Node" parent="."]
 script = ExtResource("10_spawn")
+mob_scene = ExtResource("3_w7kh3")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1113730169 instance=ExtResource("7_o8fc1")]
 script = ExtResource("8_xo05s")
