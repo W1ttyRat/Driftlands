@@ -11,32 +11,34 @@ const TILES := {
 	"0001": Vector2i(3, 2), "0010": Vector2i(4, 2), "0100": Vector2i(3, 3), "1000": Vector2i(4, 3),
 }
 
-@onready var data: TileMapLayer = $Data
 @onready var ground: TileMapLayer = $Ground
-@onready var objects: TileMapLayer = $Objects
 @onready var buildings: Node2D = $Buildings
-## Land areas (cells) of island 1 (the base) and island 2 (gold, skeletons). Regrowth is counted per island.
-@export var islands: Array[Rect2i] = [Rect2i(2, 1, 13, 9), Rect2i(20, 1, 11, 9)]
+## Island 1 (the base) and island 2 (gold, skeletons). Each has its own Data and Objects layers; regrowth is counted per island.
+@onready var islands: Array[Node2D] = [$Island1, $Island2]
 
 func _ready() -> void:
 	_paint_ground()
 	if not Engine.is_editor_hint():
-		data.hide()
+		for i in islands:
+			i.data.hide()
 		add_to_group("world")  # machines (the drill) find the grid through this
 
-## Adds land cells (a bridge) and redraws the shoreline and water collision around them.
+## Adds land cells (a bridge, kept in island 1's land) and redraws the shoreline and water collision around them.
 func add_land(cells: Array[Vector2i]) -> void:
 	for c in cells:
-		data.set_cell(c, 0, Vector2i(2, 0))
+		islands[0].data.set_cell(c, 0, Vector2i(2, 0))
 	_paint_ground()
 
 func _paint_ground() -> void:
-	var r := data.get_used_rect().grow(1)
+	var r := Rect2i()
+	for i in islands:
+		r = r.merge(i.data.get_used_rect())
+	r = r.grow(1)
 	for y in range(r.position.y, r.end.y + 1):
 		for x in range(r.position.x, r.end.x + 1):
 			var key := ""
 			for c in [Vector2i(x - 1, y - 1), Vector2i(x, y - 1), Vector2i(x - 1, y), Vector2i(x, y)]:
-				key += "1" if data.get_cell_source_id(c) != -1 else "0"
+				key += "1" if is_land(c) else "0"
 			if not TILES.has(key):
 				push_warning("No tile for corner pattern %s at %s" % [key, Vector2i(x, y)])
 			ground.set_cell(Vector2i(x, y), 0, TILES.get(key, TILES["0000"]))
@@ -44,20 +46,29 @@ func _paint_ground() -> void:
 # --- Grid helpers for placing buildings and regrowing resources (cells of the Data/Objects grid) ---
 
 func cell_at(global_pos: Vector2) -> Vector2i:
-	return objects.local_to_map(objects.to_local(global_pos))
+	var layer: TileMapLayer = islands[0].objects
+	return layer.local_to_map(layer.to_local(global_pos))
 
 ## The cell's centre in world space. Buildings and resources stand with their base on it.
 func cell_center(cell: Vector2i) -> Vector2:
-	return objects.to_global(objects.map_to_local(cell))
+	return islands[0].objects.to_global(islands[0].objects.map_to_local(cell))
 
 func is_land(cell: Vector2i) -> bool:
-	return data.get_cell_source_id(cell) != -1
+	return islands.any(func(i: Node2D) -> bool: return i.data.get_cell_source_id(cell) != -1)
+
+## Every land cell of every island.
+func land_cells() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for i in islands:
+		out.append_array(i.data.get_used_cells())
+	return out
 
 ## The tree, rock or iron rock standing on `cell`, or null.
 func object_at(cell: Vector2i) -> Node:
-	for o in objects.get_children():
-		if cell_at(o.global_position) == cell:
-			return o
+	for i in islands:
+		for o in i.objects.get_children():
+			if cell_at(o.global_position) == cell:
+				return o
 	return null
 
 func building_at(cell: Vector2i) -> Node:
@@ -68,7 +79,7 @@ func building_at(cell: Vector2i) -> Node:
 
 ## Land with nothing on it: no tree/rock/ore, no building, and no body (player, enemy) in the way.
 func is_free(cell: Vector2i) -> bool:
-	if not is_land(cell) or objects.get_cell_source_id(cell) != -1 or building_at(cell):
+	if not is_land(cell) or islands.any(func(i: Node2D) -> bool: return i.objects.get_cell_source_id(cell) != -1) or building_at(cell):
 		return false
 	var q := PhysicsShapeQueryParameters2D.new()
 	var box := RectangleShape2D.new()

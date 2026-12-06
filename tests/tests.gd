@@ -239,7 +239,8 @@ func test_mobs() -> void:
 	world.get_node("Spawner").set_process(false)
 	var player: Node2D = world.get_node("Player")
 	var mob: Node2D = world.get_node("Skeleton")
-	world.objects.clear()  # trees and rocks would block the straight path
+	for i in world.islands:
+		i.objects.clear()  # trees and rocks would block the straight path
 	await get_tree().physics_frame
 	player.global_position = mob.global_position + Vector2(-40, 0)  # the skeleton stands at the east shore
 	var start := mob.global_position.distance_to(player.global_position)
@@ -290,7 +291,7 @@ func test_island_2() -> void:
 	check(bridge.interact() and PlayerData.coins == 3 and world.is_land(gap), "with coins the bridge is built and paid for")
 	await get_tree().process_frame
 	check(not is_instance_valid(bridge) or bridge.is_queued_for_deletion(), "the sign is gone after building")
-	var gold: Array = world.objects.get_children().filter(func(n: Node) -> bool: return n.drop == GOLD_ORE)
+	var gold: Array = world.islands[1].objects.get_children().filter(func(n: Node) -> bool: return n.drop == GOLD_ORE)
 	check(gold.size() >= 1, "island 2 has gold rocks")
 	var player: Node2D = world.get_node("Player")
 	reset_player()
@@ -300,15 +301,15 @@ func test_island_2() -> void:
 	check(PlayerData.inventory.count(GOLD_ORE) == 0, "a gold rock takes 5 hits by hand")
 	await swing(player, "right")
 	check(PlayerData.inventory.count(GOLD_ORE) == 2, "a gold rock gives 2 gold ore")
-	var island_2: Rect2i = world.islands[1]
-	var before: int = world.objects.get_used_cells().filter(island_2.has_point).size()
-	check(spawner.spawn(1) and world.objects.get_used_cells().filter(island_2.has_point).size() == before + 1, "regrowth works on island 2")
+	var island_2: Node2D = world.islands[1]
+	var before: int = island_2.objects.get_used_cells().size()
+	check(spawner.spawn(1) and island_2.objects.get_used_cells().size() == before + 1, "regrowth works on island 2")
 	for m in get_tree().get_nodes_in_group("mobs"):
-		check(island_2.has_point(world.cell_at(m.global_position)), "skeletons start on island 2")
+		check(island_2.data.get_cell_source_id(world.cell_at(m.global_position)) != -1, "skeletons start on island 2")
 	for i in 10:
 		spawner.spawn_mob()
 	for m in get_tree().get_nodes_in_group("mobs"):
-		check(island_2.has_point(world.cell_at(m.global_position)), "new skeletons appear on island 2 only")
+		check(island_2.data.get_cell_source_id(world.cell_at(m.global_position)) != -1, "new skeletons appear on island 2 only")
 	world.queue_free()
 	await get_tree().process_frame
 	PlayerData.coins = 0
@@ -335,7 +336,7 @@ func test_world() -> void:
 	var hud: CanvasLayer = world.get_node("HUD")
 	world.get_node("Spawner").set_process(false)  # regrowth is tested on its own below
 	world.get_node("Skeleton").free()  # mobs have their own test; here they would hurt the player mid-test
-	var objects: TileMapLayer = world.get_node("Objects")
+	var objects: TileMapLayer = world.get_node("Island1/Objects")
 	var trees: Array = objects.get_children().filter(func(n: Node) -> bool: return n.drop == WOOD)
 	var rocks: Array = objects.get_children().filter(func(n: Node) -> bool: return n.drop == STONE)
 	check(trees.size() >= 2 and rocks.size() >= 1, "world has trees and rocks")
@@ -465,7 +466,7 @@ func test_world() -> void:
 	if shots != "":
 		PlayerData.give(STONE, 40)
 		PlayerData.give(SWORD)
-		world.get_node("Objects").get_child(0).set_hover(true)  # show the outline shader
+		world.get_node("Island1/Objects").get_child(0).set_hover(true)  # show the outline shader
 		await get_tree().create_timer(0.3).timeout
 		await save_shot(shots + "/game.png")
 		hud.toggle(screen)
@@ -522,7 +523,7 @@ func slot_holding(screen: Node, inv: Inventory, item: ItemData) -> Control:
 	return null
 
 func test_furnace_in_world(world: Node, player: Node2D, hud: CanvasLayer) -> void:
-	var objects: TileMapLayer = world.get_node("Objects")
+	var objects: TileMapLayer = world.get_node("Island1/Objects")
 	var placer: Node = world.get_node("Placer")
 	var inv := PlayerData.inventory
 
@@ -610,14 +611,14 @@ func select_item(item: ItemData) -> void:
 	PlayerData.select(PlayerData.inventory.slots.find_custom(func(st: ItemStack) -> bool: return st != null and st.item == item))
 
 func test_drill_chain(world: Node, player: Node2D, hud: CanvasLayer) -> void:
-	var objects: TileMapLayer = world.get_node("Objects")
+	var objects: TileMapLayer = world.get_node("Island1/Objects")
 	var placer: Node = world.get_node("Placer")
 	var inv := PlayerData.inventory
 
 	# Room for an iron rock, a drill and a furnace in a row, the player below the drill,
 	# and nothing else next to the drill.
 	var row := Vector2i(-99, -99)
-	for c: Vector2i in world.data.get_used_cells():
+	for c: Vector2i in world.land_cells():
 		var cells := [c, c + Vector2i(1, 0), c + Vector2i(2, 0), c + Vector2i(1, 1)]
 		if cells.all(func(x: Vector2i) -> bool: return world.is_free(x)) and world.object_at(c + Vector2i(1, -1)) == null \
 				and world.building_at(c + Vector2i(1, -1)) == null:
