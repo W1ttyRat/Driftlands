@@ -14,7 +14,7 @@ Driftlands is a single-player, top-down 2D game about gathering, crafting and au
 The player moves on one grid of islands and does everything with one button: left click swings, opens or places, depending on what is held and what is under the cursor.
 
 1. **Movement (Built).** W A S D, 70 px/s. Water blocks you. You stand still while a menu is open, but the game keeps running: skeletons still move and can hurt you, and machines keep working. This is a deliberate decision, not a bug (no pause).
-2. **Gathering (Built).** Left click swings toward the cursor in 4 directions. The target gets a white outline. Trees, rocks and enemies take 3 hits by hand, 2 with the matching stone tool. Iron rocks take 4 hits and gold rocks 5.
+2. **Gathering (Built).** Left click swings toward the cursor in 4 directions. The mouse is a small X with a dotted line from the player, and the target gets a white outline and L corners. Once damaged, trees, rocks and enemies show a health bar above them. Trees, rocks and enemies take 3 hits by hand, 2 with the matching stone tool. Iron rocks take 4 hits and gold rocks 5.
    - A tree gives 3 wood. A rock gives 3 stone. An iron rock gives 2 iron ore. A gold rock gives 2 gold ore.
    - **Tools:** the axe is strong against trees, the pickaxe against rocks and the sword against enemies. Anything else does 1 damage.
 3. **Regrowth (Built).** Every 6 s a tree, rock, iron rock or gold rock grows on a free cell, up to 14 per island (gold rocks only on island 2). You can't run out.

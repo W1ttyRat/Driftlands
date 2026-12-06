@@ -15,7 +15,9 @@ static func update(node: Node2D, hits: int, max_hits: int) -> void:
 		var top := -16.0
 		for c in node.get_children():
 			if c is Sprite2D or c is AnimatedSprite2D:
-				top = c.position.y + c.offset.y * c.scale.y
+				var tex: Texture2D = c.texture if c is Sprite2D else c.sprite_frames.get_frame_texture(c.animation, c.frame)
+				var h := tex.get_height() if tex else 0
+				top = c.position.y + (c.offset.y - (h / 2.0 if c.centered else 0.0)) * c.scale.y
 		bar.position = Vector2(0, top - 4)
 		node.add_child(bar)
 	bar.frac = clampf(float(hits) / max_hits, 0.0, 1.0)

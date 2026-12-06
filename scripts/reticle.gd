@@ -13,10 +13,10 @@ func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _process(_delta: float) -> void:
-	var hide := not PlayerData.menu_open
-	if hide != _hidden:
-		_hidden = hide
-		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if hide else Input.MOUSE_MODE_VISIBLE
+	var want_hidden := not PlayerData.menu_open
+	if want_hidden != _hidden:
+		_hidden = want_hidden
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if want_hidden else Input.MOUSE_MODE_VISIBLE
 	queue_redraw()
 
 func _draw() -> void:
