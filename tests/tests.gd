@@ -742,6 +742,19 @@ func test_berries() -> void:
 	check(PlayerData.inventory.count(BERRIES) == 2 and player.swinging, "at full hearts the click swings as usual")
 	while player.swinging:
 		await get_tree().process_frame
+	# A machine there still opens: the click only eats when it would otherwise swing.
+	var furnace: Node2D = FURNACE_SCENE.instantiate()
+	world.buildings.add_child(furnace)
+	var face: String = player._aim()  # wherever the (headless) mouse points
+	furnace.global_position = player.global_position + player.CHEST + player.DIRS[face] * player.REACH + Vector2(0, 4)
+	await get_tree().physics_frame
+	PlayerData.health = 3
+	player.want_attack = true
+	await get_tree().physics_frame
+	check(PlayerData.menu_open and PlayerData.health == 3 and PlayerData.inventory.count(BERRIES) == 2, "holding berries while hurt, a click on a machine opens it instead of eating")
+	world.get_node("HUD").open(null)
+	furnace.free()
+	PlayerData.health = 5
 	PlayerData.health = 2
 	PlayerData.give(SWORD)
 	PlayerData.select(1)

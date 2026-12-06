@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 	var held := PlayerData.held()
 	var placing := held != null and held.building != null
 	_update_hover(placing)
-	if want_attack and not swinging and not placing and not PlayerData.eat():  # holding food while hurt: a click eats
+	if want_attack and not swinging and not placing:
 		use(_aim())
 	want_attack = false
 
@@ -97,12 +97,15 @@ func _damage_to(target: Node) -> int:
 		return tool.power
 	return 1
 
-## A click toward `face`: opens a building there (the furnace), otherwise swings.
+## A click toward `face`: opens a building there (the furnace); otherwise eats the held food if
+## hearts are missing; otherwise swings.
 func use(face: String) -> void:
 	for t in _targets(face):
 		if t.has_method("interact"):
 			t.interact()
 			return
+	if PlayerData.eat():
+		return
 	_swing(face)
 
 func _swing(face: String) -> void:
