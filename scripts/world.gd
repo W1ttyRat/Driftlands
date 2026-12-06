@@ -15,8 +15,22 @@ const TILES := {
 @onready var ground: TileMapLayer = $Ground
 @onready var objects: TileMapLayer = $Objects
 @onready var buildings: Node2D = $Buildings
+## Land areas (cells) of island 1 (the base) and island 2 (gold, skeletons). Regrowth is counted per island.
+@export var islands: Array[Rect2i] = [Rect2i(2, 1, 13, 9), Rect2i(20, 1, 11, 9)]
 
 func _ready() -> void:
+	_paint_ground()
+	if not Engine.is_editor_hint():
+		data.hide()
+		add_to_group("world")  # machines (the drill) find the grid through this
+
+## Adds land cells (a bridge) and redraws the shoreline and water collision around them.
+func add_land(cells: Array[Vector2i]) -> void:
+	for c in cells:
+		data.set_cell(c, 0, Vector2i(2, 0))
+	_paint_ground()
+
+func _paint_ground() -> void:
 	var r := data.get_used_rect().grow(1)
 	for y in range(r.position.y, r.end.y + 1):
 		for x in range(r.position.x, r.end.x + 1):
@@ -26,9 +40,6 @@ func _ready() -> void:
 			if not TILES.has(key):
 				push_warning("No tile for corner pattern %s at %s" % [key, Vector2i(x, y)])
 			ground.set_cell(Vector2i(x, y), 0, TILES.get(key, TILES["0000"]))
-	if not Engine.is_editor_hint():
-		data.hide()
-		add_to_group("world")  # machines (the drill) find the grid through this
 
 # --- Grid helpers for placing buildings and regrowing resources (cells of the Data/Objects grid) ---
 

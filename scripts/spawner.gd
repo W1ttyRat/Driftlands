@@ -4,12 +4,13 @@ extends Node
 ## right next to the player.
 
 ## Scene tile ids from tileset.tres (Scenes Collection, source 1) -> relative chance.
-## 1 = tree, 2 = rock, 3 = iron rock.
+## 1 = tree, 2 = rock, 3 = iron rock, 4 = gold rock. One table per island (world.islands).
 @export var weights: Dictionary[int, int] = {1: 45, 2: 35, 3: 20}
+@export var gold_weights: Dictionary[int, int] = {2: 30, 3: 20, 4: 50}
 @export var interval := 6.0
 @export var max_resources := 14
 
-## Skeletons come back too, so there is always something to fight for coins.
+## Skeletons live on island 2 and come back too, so there is always something to fight for coins.
 @export var mob_scene: PackedScene
 @export var mob_interval := 20.0
 @export var max_mobs := 2
@@ -32,22 +33,23 @@ func _process(delta: float) -> void:
 	if _time < interval:
 		return
 	_time = 0.0
-	if world.objects.get_used_cells().size() < max_resources:
-		spawn()
+	for i in world.islands.size():
+		if world.objects.get_used_cells().filter(world.islands[i].has_point).size() < max_resources:
+			spawn(i)
 
-## Puts one weighted-random resource on a random free cell. Returns false if no cell was free.
-func spawn() -> bool:
+## Puts one weighted-random resource on a random free cell of island `island`. Returns false if no cell was free.
+func spawn(island := 0) -> bool:
 	var cells: Array = world.data.get_used_cells().filter(func(c: Vector2i) -> bool:
-		return world.is_free(c) and world.cell_center(c).distance_to(player.global_position) > 24.0)
+		return world.islands[island].has_point(c) and world.is_free(c) and world.cell_center(c).distance_to(player.global_position) > 24.0)
 	if cells.is_empty():
 		return false
-	world.objects.set_cell(cells.pick_random(), SOURCE, Vector2i.ZERO, _pick())
+	world.objects.set_cell(cells.pick_random(), SOURCE, Vector2i.ZERO, _pick(weights if island == 0 else gold_weights))
 	return true
 
-## Puts a mob on a free land cell at least 5 cells from the player. Returns false if none was free.
+## Puts a mob on a free cell of island 2 at least 5 cells from the player. Returns false if none was free.
 func spawn_mob() -> bool:
 	var cells: Array = world.data.get_used_cells().filter(func(c: Vector2i) -> bool:
-		return world.is_free(c) and world.cell_center(c).distance_to(player.global_position) > 80.0)
+		return world.islands[1].has_point(c) and world.is_free(c) and world.cell_center(c).distance_to(player.global_position) > 80.0)
 	if cells.is_empty():
 		return false
 	var mob: Node2D = mob_scene.instantiate()
@@ -55,13 +57,13 @@ func spawn_mob() -> bool:
 	mob.global_position = world.cell_center(cells.pick_random())
 	return true
 
-func _pick() -> int:
+func _pick(table: Dictionary) -> int:
 	var total := 0
-	for w in weights.values():
+	for w in table.values():
 		total += w
 	var roll := randi() % total
-	for id in weights:
-		roll -= weights[id]
+	for id in table:
+		roll -= table[id]
 		if roll < 0:
 			return id
-	return weights.keys()[0]
+	return table.keys()[0]
