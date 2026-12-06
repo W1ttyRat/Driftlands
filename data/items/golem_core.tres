@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/icons/golem_core.png" id="1_cicon"]
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="2_item"]
+
+[resource]
+script = ExtResource("2_item")
+id = &"golem_core"
+name = "Golem Core"
+icon = ExtResource("1_cicon")
+description = "The heart of the Stone Golem. Proof that you beat Driftlands."
+max_stack = 1

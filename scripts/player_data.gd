@@ -11,6 +11,10 @@ signal gained(item: ItemData, amount: int)
 signal inventory_full(item: ItemData)
 ## A building with a menu (the furnace) was clicked; the HUD opens its screen.
 signal machine_opened(machine: Node)
+## A short message for the screen ("The Golem calls for help!").
+signal notice(text: String)
+## The Stone Golem is beaten: the game is won. `seconds` = play time so far.
+signal won(seconds: float)
 
 const HOTBAR := 8
 const BAG := 24
@@ -22,6 +26,9 @@ var health := MAX_HEALTH
 var coins := 0
 ## The inventory or crafting screen is open: the player stands still (typing in search must not walk).
 var menu_open := false
+## Seconds played this session (menus included).
+var play_time := 0.0
+var has_won := false
 
 func hotbar_slots() -> Array:
 	return range(HOTBAR)
@@ -52,6 +59,16 @@ func give(item: ItemData, amount := 1) -> int:
 func held() -> ItemData:
 	var s := inventory.get_stack(selected)
 	return s.item if s else null
+
+func _process(delta: float) -> void:
+	play_time += delta
+
+## Called when the Golem is beaten. The win screen shows once.
+func win() -> void:
+	if has_won:
+		return
+	has_won = true
+	won.emit(play_time)
 
 func add_coins(n: int) -> void:
 	coins += n

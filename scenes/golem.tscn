@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/golem.gd" id="1_golem"]
+[ext_resource type="Resource" path="res://data/items/golem_core.tres" id="2_core"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_golem"]
+radius = 9.0
+
+[node name="Golem" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_golem")
+core = ExtResource("2_core")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+offset = Vector2(0, -16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("CircleShape2D_golem")

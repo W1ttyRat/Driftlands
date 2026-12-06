@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/ui/craft_queue.gd" id="5_queue"]
 [ext_resource type="PackedScene" path="res://scenes/ui/machine_screen.tscn" id="6_machine"]
 [ext_resource type="PackedScene" path="res://scenes/ui/droids_screen.tscn" id="8_droids"]
+[ext_resource type="PackedScene" path="res://scenes/ui/win_screen.tscn" id="9_win"]
 
 [node name="HUD" type="CanvasLayer" unique_id=1113730169]
 script = ExtResource("1_ahhtf")
@@ -49,6 +50,9 @@ visible = false
 visible = false
 
 [node name="DroidsScreen" parent="." instance=ExtResource("8_droids")]
+visible = false
+
+[node name="WinScreen" parent="." instance=ExtResource("9_win")]
 visible = false
 
 [node name="CraftQueue" type="HBoxContainer" parent="."]

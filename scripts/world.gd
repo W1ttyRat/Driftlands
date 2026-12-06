@@ -14,8 +14,9 @@ const TILES := {
 @onready var ground: TileMapLayer = $Ground
 @onready var buildings: Node2D = $Buildings
 @onready var droids: Node2D = $Droids
-## Island 1 (the base) and island 2 (gold, skeletons). Each has its own Data and Objects layers; regrowth is counted per island.
-@onready var islands: Array[Node2D] = [$Island1, $Island2]
+## Island 1 (the base), island 2 (gold, skeletons) and island 3 (the Stone Golem's arena). Each has its own
+## Data and Objects layers; regrowth is counted per island and skips the arena.
+@onready var islands: Array[Node2D] = [$Island1, $Island2, $Island3]
 
 func _ready() -> void:
 	_paint_ground()

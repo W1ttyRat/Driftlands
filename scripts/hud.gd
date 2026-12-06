@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Hotbar, pickup messages, crafting queue, and the menus: Tab / I = inventory, Q = crafting,
 ## R = droids, and the machine screen when you click a machine (furnace, drill). One menu at a time; Esc closes it.
+## Also the boss bar (top centre, while the Golem is awake) and the win screen when it is beaten.
 
 @onready var hotbar: Control = $Hotbar
 @onready var toasts: VBoxContainer = $Toasts
@@ -8,7 +9,10 @@ extends CanvasLayer
 @onready var crafting: Control = $CraftingScreen
 @onready var machine: Control = $MachineScreen
 @onready var droids: Control = $DroidsScreen
-@onready var menus: Array[Control] = [inventory, crafting, machine, droids]
+@onready var win: Control = $WinScreen
+@onready var menus: Array[Control] = [inventory, crafting, machine, droids, win]
+var boss_bar: Control
+var _boss_value: ProgressBar
 
 func _ready() -> void:
 	for m in menus:
@@ -21,6 +25,13 @@ func _ready() -> void:
 	_build_status()
 	PlayerData.died.connect(func(lost: int) -> void: toast("You died, back at base (-%d coins)" % lost))
 	PlayerData.inventory_full.connect(func(_item: ItemData) -> void: toast("Inventory full!"))
+	PlayerData.notice.connect(toast)
+	PlayerData.won.connect(_on_won)
+	win.close_requested.connect(open.bind(null))
+	tree_exiting.connect(func() -> void:
+		PlayerData.notice.disconnect(toast)
+		PlayerData.won.disconnect(_on_won))
+	_build_boss_bar()
 
 ## Hearts and the coin counter, top left.
 func _build_status() -> void:
@@ -58,6 +69,37 @@ func _build_status() -> void:
 		PlayerData.health_changed.disconnect(refresh)
 		PlayerData.coins_changed.disconnect(refresh))
 	refresh.call()
+
+func _on_won(seconds: float) -> void:
+	win.show_time(seconds)
+	open(win)
+
+## "Stone Golem" and its health, top centre, shown while it is awake.
+func _build_boss_bar() -> void:
+	boss_bar = VBoxContainer.new()
+	boss_bar.name = "BossBar"
+	boss_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	boss_bar.position.y = 16
+	boss_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boss_bar.hide()
+	add_child(boss_bar)
+	var name_label := Label.new()
+	name_label.text = "Stone Golem"
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_bar.add_child(name_label)
+	_boss_value = ProgressBar.new()
+	_boss_value.custom_minimum_size = Vector2(320, 12)
+	_boss_value.show_percentage = false
+	_boss_value.theme_type_variation = &"FuelBar"
+	boss_bar.add_child(_boss_value)
+	boss_bar.position.x -= 160
+
+func _process(_delta: float) -> void:
+	var boss: Node = get_tree().get_first_node_in_group("boss")
+	boss_bar.visible = boss != null and boss.awake()
+	if boss_bar.visible:
+		_boss_value.max_value = boss.max_hits
+		_boss_value.value = boss.hits
 
 # _input, not _unhandled_input: with a menu open the GUI would eat Tab for focus changes.
 func _input(event: InputEvent) -> void:

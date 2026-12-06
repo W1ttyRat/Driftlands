@@ -34,7 +34,7 @@ func _process(delta: float) -> void:
 		return
 	_time = 0.0
 	for i in world.islands.size():
-		if world.islands[i].objects.get_used_cells().size() < max_resources:
+		if not world.islands[i].arena and world.islands[i].objects.get_used_cells().size() < max_resources:
 			spawn(i)
 
 ## Puts one weighted-random resource on a random free cell of island `island`. Returns false if no cell was free.
@@ -46,10 +46,10 @@ func spawn(island := 0) -> bool:
 	world.islands[island].objects.set_cell(cells.pick_random(), SOURCE, Vector2i.ZERO, _pick(weights if island == 0 else gold_weights))
 	return true
 
-## Puts a mob on a free land cell (any island, bridges included) at least 5 cells from the player. Returns false if none was free.
+## Puts a mob on a free land cell (any island but the arena, bridges included) at least 5 cells from the player. Returns false if none was free.
 func spawn_mob() -> bool:
 	var cells: Array = world.land_cells().filter(func(c: Vector2i) -> bool:
-		return world.is_free(c) and world.cell_center(c).distance_to(player.global_position) > 80.0)
+		return not world.island_at(c).arena and world.is_free(c) and world.cell_center(c).distance_to(player.global_position) > 80.0)
 	if cells.is_empty():
 		return false
 	var mob: Node2D = mob_scene.instantiate()
