@@ -643,14 +643,15 @@ func test_golem() -> void:
 	check(golem.hits == 15 and get_tree().get_nodes_in_group("mobs").size() == 2 and notices.has("The Golem calls for help!"), "at half health it calls 2 skeletons")
 	golem.take_hit(3)
 	check(get_tree().get_nodes_in_group("mobs").size() == 2, "only once")
-	for m in get_tree().get_nodes_in_group("mobs"):
-		m.free()
+	get_tree().get_nodes_in_group("mobs")[0].free()  # one killed, one still about
 
 	# Dying resets the fight: full health, asleep at home. So does running off the island.
 	golem.global_position += Vector2(10, 10)
 	player.invulnerable = 0.0
 	player.hurt(golem.global_position, 5)
 	check(golem.state == Golem.State.SLEEP and golem.hits == 30 and golem.global_position == golem.home and not golem.summoned, "the player dying resets the Golem")
+	await get_tree().process_frame
+	check(get_tree().get_nodes_in_group("mobs").is_empty() and golem.minions.is_empty(), "and the skeletons it called go away, so retries don't pile them up")
 	check(player.global_position == player.spawn_point and PlayerData.health == 5, "and the player is back at base with full hearts")
 	golem.state = Golem.State.CHASE
 	golem.hits = 12

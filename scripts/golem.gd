@@ -8,7 +8,8 @@ extends CharacterBody2D
 ##    shows where it will land a second later. 1 heart.
 ## Only the iron sword hurts it (a hit below ARMOR just clinks). At half health it calls 2
 ## skeletons, once. Beaten, it gives the Golem core and 50 coins and the game is won.
-## If you die or run off the island it heals and goes back to sleep where it started.
+## If you die or run off the island it heals and goes back to sleep where it started, and the
+## skeletons it called go away, so failed tries don't pile them up.
 
 signal defeated
 
@@ -36,6 +37,7 @@ const TOUCH := 13.0          # px: walking into it costs a heart, like a skeleto
 
 var state := State.SLEEP
 var summoned := false
+var minions: Array = []   # the skeletons it called (untyped: some may be freed), removed again on reset
 var _timer := 0.0            # wind-up left, or cooldown left while chasing
 var _hint_left := 0.0        # "only an iron sword" message, at most every few seconds
 @onready var home := global_position
@@ -157,6 +159,7 @@ func take_hit(dmg := 1) -> void:
 			var s: Node2D = SKELETON.instantiate()
 			get_parent().add_child(s)
 			s.global_position = global_position + Vector2(24 * side, 6)
+			minions.append(s)
 		PlayerData.notice.emit("The Golem calls for help!")
 	if hits <= 0:
 		_die()
@@ -182,6 +185,10 @@ func reset() -> void:
 	state = State.SLEEP
 	hits = max_hits
 	summoned = false
+	for m in minions:
+		if is_instance_valid(m):
+			m.queue_free()
+	minions.clear()
 	velocity = Vector2.ZERO
 	global_position = home
 	sprite.play("idle")
