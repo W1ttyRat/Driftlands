@@ -270,10 +270,10 @@ func test_mobs() -> void:
 	check(PlayerData.coins >= 2 and PlayerData.coins <= 4, "a dead skeleton drops 2-4 coins the player picks up (got %d)" % PlayerData.coins)
 	check(not is_instance_valid(mob) or mob.is_queued_for_deletion(), "the skeleton is gone")
 	var spawner: Node = world.get_node("Spawner")
-	check(spawner.spawn_mob() and get_tree().get_nodes_in_group("mobs").size() == 1, "the spawner puts a new skeleton on island 1")
+	check(spawner.spawn_mob() and spawner._mobs_on(1) == 1, "the spawner puts a new skeleton on island 2")
 	spawner._mob_time = spawner.mob_interval
 	spawner._process(0.0)
-	check(spawner._mobs_on(0) == 2, "the timed spawn adds a skeleton on island 1 so the player can earn bridge coins")
+	check(spawner._mobs_on(1) == 2 and spawner._mobs_on(0) == 0, "the timed spawn adds a skeleton on island 2 and none on island 1")
 	world.queue_free()
 	await get_tree().process_frame
 	PlayerData.coins = 0
