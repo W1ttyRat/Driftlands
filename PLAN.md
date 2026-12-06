@@ -178,3 +178,8 @@ The one-pager MVP item "one working automation chain, e.g. a drill feeding a fur
 ## Not in this step
 A chest or a way to move the furnace's ingots onward, the droid, a second island, saving.
 
+
+# Notes: island 2 and bridges (PR 6)
+- Skeletons may spawn on any land, bridges included, and may walk across bridges to island 1. Intended.
+- Trees and rocks may regrow on bridge cells and block them, as in Forager. Intended, not a bug. Revisit only if it annoys in play.
+- Bridge cells are stored in island 1's Data layer, and `_paint_ground` repaints the whole ground on every placed block. Fine at this size; make it incremental if the map grows.

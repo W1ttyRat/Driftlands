@@ -52,6 +52,10 @@ func _build_status() -> void:
 		count.text = str(PlayerData.coins)
 	PlayerData.health_changed.connect(refresh)
 	PlayerData.coins_changed.connect(refresh)
+	# A freed HUD must not stay connected: its labels are gone when the signal fires.
+	tree_exiting.connect(func() -> void:
+		PlayerData.health_changed.disconnect(refresh)
+		PlayerData.coins_changed.disconnect(refresh))
 	refresh.call()
 
 # _input, not _unhandled_input: with a menu open the GUI would eat Tab for focus changes.

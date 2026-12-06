@@ -21,6 +21,11 @@ enum Kind { TOOL, BUILDING, RESOURCE }  # also the order "Sort" puts them in
 ## For kind Building: the scene placed in the world when this item is selected and you click.
 @export var building: PackedScene
 
+## Coins the Market pays for one. 0 = cannot be sold.
+@export_range(0, 999) var sell_value := 0
+## For a building item: it is placed on a water cell next to land and turns it into land (a bridge block).
+@export var on_water := false
+
 @export_group("Fuel")
 ## Seconds one of these burns in a furnace. 0 = not a fuel.
 @export_range(0.0, 600.0, 0.1, "suffix:s") var fuel_time := 0.0

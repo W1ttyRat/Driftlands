@@ -11,6 +11,10 @@ const SWORD := preload("res://data/items/stone_sword.tres")
 const PICK_RECIPE := preload("res://data/recipes/stone_pickaxe.tres")
 const AXE_RECIPE := preload("res://data/recipes/stone_axe.tres")
 const IRON_ORE := preload("res://data/items/iron_ore.tres")
+const GOLD_ORE := preload("res://data/items/gold_ore.tres")
+const MARKET_ITEM := preload("res://data/items/market.tres")
+const BLOCK_RECIPE := preload("res://data/recipes/bridge_block.tres")
+const BLOCK := preload("res://data/items/bridge_block.tres")
 const INGOT := preload("res://data/items/iron_ingot.tres")
 const FURNACE_ITEM := preload("res://data/items/furnace.tres")
 const FURNACE_RECIPE := preload("res://data/recipes/furnace.tres")
@@ -40,6 +44,7 @@ func _ready() -> void:
 	test_slot_rules()
 	await test_furnace()
 	await test_mobs()
+	await test_island_2()
 	await test_world()
 	check(world_done, "the world play-through ran to the end (no script error)")
 	print("%d/%d checks passed" % [checks - failures, checks])
@@ -237,7 +242,8 @@ func test_mobs() -> void:
 	world.get_node("Spawner").set_process(false)
 	var player: Node2D = world.get_node("Player")
 	var mob: Node2D = world.get_node("Skeleton")
-	world.objects.clear()  # trees and rocks would block the straight path
+	for i in world.islands:
+		i.objects.clear()  # trees and rocks would block the straight path
 	await get_tree().physics_frame
 	player.global_position = mob.global_position + Vector2(-40, 0)  # the skeleton stands at the east shore
 	var start := mob.global_position.distance_to(player.global_position)
@@ -264,7 +270,98 @@ func test_mobs() -> void:
 	check(PlayerData.coins >= 2 and PlayerData.coins <= 4, "a dead skeleton drops 2-4 coins the player picks up (got %d)" % PlayerData.coins)
 	check(not is_instance_valid(mob) or mob.is_queued_for_deletion(), "the skeleton is gone")
 	var spawner: Node = world.get_node("Spawner")
-	check(spawner.spawn_mob() and get_tree().get_nodes_in_group("mobs").size() == 1, "the spawner puts a new skeleton on the island")
+	var mobs := func() -> int: return get_tree().get_nodes_in_group("mobs").size()
+	check(spawner.spawn_mob() and mobs.call() == 1, "the spawner puts a new skeleton on land")
+	spawner._mob_time = spawner.mob_interval
+	spawner._process(0.0)
+	check(mobs.call() == 2, "the timed spawn adds a skeleton")
+	spawner._mob_time = spawner.mob_interval
+	spawner._process(0.0)
+	check(mobs.call() == 2, "no more than max_mobs skeletons")
+	world.queue_free()
+	await get_tree().process_frame
+	PlayerData.coins = 0
+
+# --- Island 2: bridge, gold rocks, skeletons ----------------------------------
+
+func test_island_2() -> void:
+	reset_player()
+	PlayerData.coins = 0
+	var world: Node = load("res://scenes/world.tscn").instantiate()
+	add_child(world)
+	for i in 5:
+		await get_tree().physics_frame
+	var spawner: Node = world.get_node("Spawner")
+	spawner.set_process(false)
+	var gap := Vector2i(15, 5)
+	check(not world.is_land(gap) and world.is_land(Vector2i(14, 5)) and world.is_land(Vector2i(20, 5)), "island 2 is separate land across the water")
+	# The Market sells only what you put in and confirm; bridge blocks are crafted for coins.
+	var market: Node = MARKET_ITEM.building.instantiate()
+	world.buildings.add_child(market)
+	market.global_position = world.cell_center(Vector2i(8, 8))
+	check(market.inventory.accepts(0, GOLD_ORE) and not market.inventory.accepts(0, FURNACE_ITEM), "the market takes only items that sell")
+	PlayerData.coins = 0
+	market.inventory.add(GOLD_ORE, 5)
+	var ui: Control = market.controls()
+	add_child(ui)
+	for i in 2:
+		await get_tree().process_frame
+	check(PlayerData.coins == 0 and market.inventory.count(GOLD_ORE) == 5, "nothing is sold until Sell is pressed")
+	var slider: HSlider = ui.get_child(0)
+	check(slider.max_value == 5 and (ui.get_child(1) as Label).text == "Sell 1 for 10 coins", "the slider goes up to the stack and shows the price")
+	slider.value = 3
+	await get_tree().process_frame
+	check((ui.get_child(1) as Label).text == "Sell 3 for 30 coins", "the label follows the slider")
+	(ui.get_child(2) as Button).pressed.emit()
+	check(PlayerData.coins == 30 and market.inventory.count(GOLD_ORE) == 2, "Sell pays the chosen amount and keeps the rest")
+	check(not market.sell(9) and PlayerData.coins == 30, "selling more than is there is refused")
+	ui.queue_free()
+	PlayerData.coins = 1
+	check(not Crafting.can_queue(BLOCK_RECIPE, 1), "a bridge block needs 2 coins")
+	PlayerData.coins = 13
+	check(Crafting.enqueue(BLOCK_RECIPE, 6) and PlayerData.coins == 1, "queuing 6 bridge blocks takes 12 coins")
+	check(Crafting.cancel(0) and PlayerData.coins == 13, "cancelling gives the coins back")
+	Crafting.enqueue(BLOCK_RECIPE, 6)
+	for i in 8:
+		Crafting._process(1.0)
+	check(PlayerData.inventory.count(BLOCK) == 6 and Crafting.queue.is_empty(), "the bridge blocks are crafted")
+	var player: Node2D = world.get_node("Player")
+	var placer: Node = world.get_node("Placer")
+	select_item(BLOCK)
+	player.global_position = world.cell_center(Vector2i(14, 5))
+	check(not placer.can_place(Vector2i(17, 5)), "a bridge block needs land next to it")
+	for x in range(15, 20):
+		player.global_position = world.cell_center(Vector2i(x - 1, 5))
+		check(placer.place(Vector2i(x, 5)), "a bridge block goes on water next to land (%d)" % x)
+	check(PlayerData.inventory.count(BLOCK) == 1 and not placer.can_place(Vector2i(20, 5)), "the blocks are used up and land is not water")
+	await get_tree().physics_frame
+	player.global_position = world.cell_center(Vector2i(14, 5))
+	Input.action_press("move_right")
+	for i in 130:
+		await get_tree().physics_frame
+	Input.action_release("move_right")
+	check(player.global_position.x > world.cell_center(Vector2i(20, 5)).x, "the player walks across the finished bridge")
+	world.get_node("Skeleton").free()  # it would hurt and push the player mid-swing
+	var gold: Array = world.islands[1].objects.get_children().filter(func(n: Node) -> bool: return n.drop == GOLD_ORE)
+	check(gold.size() >= 1, "island 2 has gold rocks")
+	reset_player()
+	await stand_next_to(player, gold[0])
+	for i in 4:
+		await swing(player, "right")
+	check(PlayerData.inventory.count(GOLD_ORE) == 0, "a gold rock takes 5 hits by hand")
+	await swing(player, "right")
+	check(PlayerData.inventory.count(GOLD_ORE) == 2, "a gold rock gives 2 gold ore")
+	var island_2: Node2D = world.islands[1]
+	var before: int = island_2.objects.get_used_cells().size()
+	check(spawner.spawn(1) and island_2.objects.get_used_cells().size() == before + 1, "regrowth works on island 2")
+	for m in get_tree().get_nodes_in_group("mobs"):
+		check(island_2.data.get_cell_source_id(world.cell_at(m.global_position)) != -1, "skeletons start on island 2")
+	for m in get_tree().get_nodes_in_group("mobs"):
+		m.free()
+	for i in 10:
+		spawner.spawn_mob()
+	for m in get_tree().get_nodes_in_group("mobs"):
+		check(world.is_land(world.cell_at(m.global_position)), "spawned skeletons stand on land")
 	world.queue_free()
 	await get_tree().process_frame
 	PlayerData.coins = 0
@@ -291,7 +388,7 @@ func test_world() -> void:
 	var hud: CanvasLayer = world.get_node("HUD")
 	world.get_node("Spawner").set_process(false)  # regrowth is tested on its own below
 	world.get_node("Skeleton").free()  # mobs have their own test; here they would hurt the player mid-test
-	var objects: TileMapLayer = world.get_node("Objects")
+	var objects: TileMapLayer = world.get_node("Island1/Objects")
 	var trees: Array = objects.get_children().filter(func(n: Node) -> bool: return n.drop == WOOD)
 	var rocks: Array = objects.get_children().filter(func(n: Node) -> bool: return n.drop == STONE)
 	check(trees.size() >= 2 and rocks.size() >= 1, "world has trees and rocks")
@@ -421,7 +518,7 @@ func test_world() -> void:
 	if shots != "":
 		PlayerData.give(STONE, 40)
 		PlayerData.give(SWORD)
-		world.get_node("Objects").get_child(0).set_hover(true)  # show the outline shader
+		world.get_node("Island1/Objects").get_child(0).set_hover(true)  # show the outline shader
 		await get_tree().create_timer(0.3).timeout
 		await save_shot(shots + "/game.png")
 		hud.toggle(screen)
@@ -478,7 +575,7 @@ func slot_holding(screen: Node, inv: Inventory, item: ItemData) -> Control:
 	return null
 
 func test_furnace_in_world(world: Node, player: Node2D, hud: CanvasLayer) -> void:
-	var objects: TileMapLayer = world.get_node("Objects")
+	var objects: TileMapLayer = world.get_node("Island1/Objects")
 	var placer: Node = world.get_node("Placer")
 	var inv := PlayerData.inventory
 
@@ -566,14 +663,14 @@ func select_item(item: ItemData) -> void:
 	PlayerData.select(PlayerData.inventory.slots.find_custom(func(st: ItemStack) -> bool: return st != null and st.item == item))
 
 func test_drill_chain(world: Node, player: Node2D, hud: CanvasLayer) -> void:
-	var objects: TileMapLayer = world.get_node("Objects")
+	var objects: TileMapLayer = world.get_node("Island1/Objects")
 	var placer: Node = world.get_node("Placer")
 	var inv := PlayerData.inventory
 
 	# Room for an iron rock, a drill and a furnace in a row, the player below the drill,
 	# and nothing else next to the drill.
 	var row := Vector2i(-99, -99)
-	for c: Vector2i in world.data.get_used_cells():
+	for c: Vector2i in world.land_cells():
 		var cells := [c, c + Vector2i(1, 0), c + Vector2i(2, 0), c + Vector2i(1, 1)]
 		if cells.all(func(x: Vector2i) -> bool: return world.is_free(x)) and world.object_at(c + Vector2i(1, -1)) == null \
 				and world.building_at(c + Vector2i(1, -1)) == null:

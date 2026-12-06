@@ -54,6 +54,10 @@ func open_for(m: Building) -> void:
 			col.add_child(_fuel_bar)
 		%Machine.add_child(col)
 
+	var extra := m.controls()
+	if extra:
+		%Machine.add_child(extra)
+
 	var to_machine := func(i: int) -> void: PlayerData.inventory.transfer(i, [], m.inventory)
 	for i in range(PlayerData.HOTBAR, PlayerData.HOTBAR + PlayerData.BAG):
 		%Bag.add_child(_slot(PlayerData.inventory, i, false, to_machine))

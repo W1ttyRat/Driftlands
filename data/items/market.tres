@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/buildings/market.tscn" id="1_scn"]
+[ext_resource type="Texture2D" path="res://Tiny Adventure Pack Plus/Other/Misc/Shop.png" id="2_ico"]
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="3_scr"]
+
+[resource]
+script = ExtResource("3_scr")
+id = &"market"
+name = "Market"
+icon = ExtResource("2_ico")
+description = "Place it, then click it to sell items for coins and buy bridge blocks."
+kind = 1
+max_stack = 10
+building = ExtResource("1_scn")

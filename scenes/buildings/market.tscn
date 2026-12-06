@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/market.gd" id="1_mkt"]
+[ext_resource type="Texture2D" path="res://Tiny Adventure Pack Plus/Other/Misc/Shop.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mkt"]
+size = Vector2(14, 7)
+
+[node name="Market" type="StaticBody2D"]
+script = ExtResource("1_mkt")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+centered = false
+offset = Vector2(-24, -14)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_mkt")

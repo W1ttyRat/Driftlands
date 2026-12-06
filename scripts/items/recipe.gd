@@ -10,6 +10,8 @@ enum Category { TOOLS, WEAPONS, BUILDINGS, MACHINES, RESOURCES, FOOD }
 @export_range(1, 999) var output_count := 1
 @export var inputs: Dictionary[ItemData, int] = {}
 @export var category := Category.TOOLS
+## Coins taken for each craft, on top of the inputs (a bridge block costs coins).
+@export var coin_cost := 0
 ## Seconds per craft in the queue.
 @export_range(0.0, 600.0, 0.1, "suffix:s") var craft_time := 3.0
 ## Where it can be made. "" = by hand. Others (e.g. "furnace") show in the menu but cannot be crafted yet.
@@ -34,4 +36,7 @@ func max_crafts(inv: Inventory) -> int:
 	for item in inputs:
 		@warning_ignore("integer_division")
 		n = mini(n, inv.count(item) / inputs[item])
+	if coin_cost > 0:
+		@warning_ignore("integer_division")
+		n = mini(n, PlayerData.coins / coin_cost)
 	return n

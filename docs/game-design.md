@@ -14,10 +14,10 @@ Driftlands is a single-player, top-down 2D game about gathering, crafting and au
 The player moves on one grid of islands and does everything with one button: left click swings, opens or places, depending on what is held and what is under the cursor.
 
 1. **Movement (Built).** W A S D, 70 px/s. Water blocks you. You stand still while a menu is open, but the game keeps running: skeletons still move and can hurt you, and machines keep working. This is a deliberate decision, not a bug (no pause).
-2. **Gathering (Built).** Left click swings toward the cursor in 4 directions. The target gets a white outline. Trees, rocks and enemies take 3 hits by hand, 2 with the matching stone tool. Iron rocks take 4 hits.
-   - A tree gives 3 wood. A rock gives 3 stone. An iron rock gives 2 iron ore.
+2. **Gathering (Built).** Left click swings toward the cursor in 4 directions. The target gets a white outline. Trees, rocks and enemies take 3 hits by hand, 2 with the matching stone tool. Iron rocks take 4 hits and gold rocks 5.
+   - A tree gives 3 wood. A rock gives 3 stone. An iron rock gives 2 iron ore. A gold rock gives 2 gold ore.
    - **Tools:** the axe is strong against trees, the pickaxe against rocks and the sword against enemies. Anything else does 1 damage.
-3. **Regrowth (Built).** Every 6 s a tree, rock or iron rock grows on a free cell, up to 14 per island. You can't run out.
+3. **Regrowth (Built).** Every 6 s a tree, rock, iron rock or gold rock grows on a free cell, up to 14 per island (gold rocks only on island 2). You can't run out.
 4. **Inventory (Built).** 32 slots: 8 hotbar + 24 bag. Same items stack.
    - Drag to move, swap or merge. Shift+click sends a stack across. Right click splits it.
    - **Sort** orders the bag only, so your hotbar layout stays.
@@ -32,8 +32,8 @@ The player moves on one grid of islands and does everything with one button: lef
    - **The chain:** iron rock → drill → furnace → ingots. You only bring wood and collect ingots.
 9. **Health and combat (Planned).** 5 hearts. An enemy touching you takes 1 heart. Food restores 1 heart.
 10. **Respawn (Planned).** At 0 hearts you respawn at your base on the starting island with full hearts and keep your inventory. Penalty: you lose 10% of your coins.
-11. **Islands (Planned).** You reach new islands by building a bridge to them. Each bridge costs coins.
-12. **Coins (Planned).** Enemies drop coins. A Market building sells items for coins.
+11. **Islands (Built for island 2).** You reach new islands by building a bridge to them. You craft bridge blocks in the crafting menu for coins (2 coins each, 1 s) and place them on water next to land, one block per cell, until the gap is closed (5 blocks to island 2). Island 3 is planned.
+12. **Coins and the Market (Built).** Enemies drop coins. The Market (10 wood + 10 stone) buys items: put a stack in its slot, pick an amount on the slider and press Sell. It pays wood 1, stone 1, iron ore 3, iron ingot 8, gold ore 10 coins each.
 13. **Droids (Planned).** A droid gathers on its island by itself and brings the items to you.
     - **No screen clutter:** a Droids menu hides, shrinks or recalls them all.
 
@@ -61,9 +61,9 @@ The prototype has 6 resources and 11 craftable items. 6 of the craftables are bu
 | Wood | Trees, 3 per tree | Tools, furnace fuel (8 s each) | Built |
 | Stone | Rocks, 3 per rock | Tools, furnace, drill | Built |
 | Iron ore | Iron rocks, 2 per rock; a drill | Smelted into iron ingots | Built |
-| Gold ore | Gold rocks on island 2 | Smelted into gold ingots | Planned |
+| Gold ore | Gold rocks on island 2, 2 per rock; a drill | Smelted into gold ingots | Built (smelting planned) |
 | Berries | Berry bushes on the starting island | Food: restores 1 heart | Planned |
-| Coins | Enemies; selling at the Market | Bridges to new islands | Planned |
+| Coins | Enemies; selling at the Market | Bridge blocks (crafted for coins) | Built |
 
 **Craftable items**
 
@@ -78,19 +78,19 @@ The prototype has 6 resources and 11 craftable items. 6 of the craftables are bu
 | Gold ingot | 2 gold ore, 5 s | Furnace | Droid; sells for the most coins | Planned |
 | Iron pickaxe | 3 iron ingots + 2 wood | Hand | Mines rocks and gold rocks faster | Planned |
 | Iron sword | 3 iron ingots + 2 wood | Hand | Needed to beat the boss | Planned |
-| Market | 10 wood + 10 stone | Hand | Sells items for coins | Planned |
+| Market | 10 wood + 10 stone, 5 s | Hand | Sells items for coins (slider and Sell button) | Built |
 | Droid | 2 iron ingots + 1 gold ingot | Hand | Gathers on its own | Planned |
 
 **World objects:** trees, rocks, iron rocks and gold rocks can be harvested and grow back. A drill turns any rock next to it into an endless deposit.
 
 ## NPCs and enemies
 
-The prototype has one helper (the droid), one enemy (the skeleton) and one boss (the Stone Golem). Only the skeleton exists today, as a training dummy that doesn't move.
+The prototype has one helper (the droid), one enemy (the skeleton) and one boss (the Stone Golem). Only the skeleton exists today.
 
 | Character | Where | Behaviour | Health and damage | Drops | Status |
 | --- | --- | --- | --- | --- | --- |
 | Droid (helper) | Follows you; works on the island where you place it | Walks to the nearest tree or rock, gathers it, carries up to 10 items back to you, repeats. Hidden, shrunk or recalled from the Droids menu | Can't be hurt | — | Planned |
-| Skeleton (enemy) | Island 2, around the gold rocks | Wanders. Within 5 cells it chases you; touching you costs 1 heart, then it backs off 1 s | 3 hits by hand, 2 with a stone sword | 2–4 coins | Built (also spawns on island 1 for now) |
+| Skeleton (enemy) | Spawns on any land, bridges included; starts on island 2 around the gold rocks | Wanders. Within 5 cells it chases you; touching you costs 1 heart, then it backs off 1 s | 3 hits by hand, 2 with a stone sword | 2–4 coins | Built |
 | Stone Golem (boss) | Island 3, alone in an arena | Slams the ground (a telegraphed circle, 2 hearts); throws rocks at you; at half health calls 2 skeletons | 30 health; only the iron sword (3 per hit) hurts it | Golem core (the win) and 50 coins | Planned |
 
 - **Balanced combat curve:** skeletons on later islands get more health instead of new enemies being added. The Golem is tuned for a player with an iron sword and about 10 berries.
@@ -105,7 +105,7 @@ In the prototype you unlock abilities through items, not skill points. Each new 
 | Faster gathering | Craft a stone axe or pickaxe | Trees and rocks in 2 hits instead of 3 | Built |
 | Building | Craft a furnace | Place buildings and smelt ore into ingots | Built |
 | Automation | 3 iron ingots for a drill | Endless ore with no clicking | Built |
-| Selling | Build a Market | Turn spare items into coins | Planned |
+| Selling | Build a Market | Turn spare items into coins | Built |
 | New island | Coins for a bridge | Reach island 2 (gold, skeletons), then island 3 (the boss) | Planned |
 | Helpers | A gold ingot for a droid | Gathering happens without you | Planned |
 | Boss fight | Craft an iron sword | Damage the Stone Golem | Planned |
@@ -138,17 +138,17 @@ The resource you gather by hand in one stage is automated in the next. Iron ore 
 | MVP goal (one-pager) | Status |
 | --- | --- |
 | Basic inventory with sorting and stacking | Done |
-| 5–6 resources and about 10 craftables | 3 resources and 6 craftables done |
+| 5–6 resources and about 10 craftables | 4 resources (wood, stone, iron ore, gold ore) and 6 craftables done |
 | One working automation chain (drill → furnace → ingots) | Done |
-| 2–3 islands | 1 island |
+| 2–3 islands | 2 islands (a bridge for coins) |
 | One droid with "no screen clutter" | Not started |
-| 1 basic enemy and 1 boss | Skeleton dummy only |
+| 1 basic enemy and 1 boss | Skeleton done, boss not started |
 | Respawn at base on death | Not started |
 
 **Next implementation steps,** in order, each one pull request:
 
 - [ ] Health, the skeleton chasing and hitting you, respawn at base
-- [ ] Coins, the Market and berries
-- [ ] Island 2 with gold rocks, the bridge, gold ingot and iron gear
+- [ ] Coins, the Market (done) and berries
+- [x] Island 2 with gold rocks, the bridge and skeletons (gold ingot and iron gear still to do)
 - [ ] The droid and the Droids menu
 - [ ] Island 3 and the Stone Golem, and the win screen

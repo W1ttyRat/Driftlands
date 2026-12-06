@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/icons/gold_ore.png" id="1_gldic"]
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="2_a6rib"]
+
+[resource]
+script = ExtResource("2_a6rib")
+id = &"gold_ore"
+name = "Gold Ore"
+icon = ExtResource("1_gldic")
+description = "Mined from gold rocks. Sells for the most coins."
+sell_value = 10

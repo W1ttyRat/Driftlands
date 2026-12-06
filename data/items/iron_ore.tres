@@ -9,3 +9,4 @@ id = &"iron_ore"
 name = "Iron Ore"
 icon = ExtResource("1_hpw1d")
 description = "Mined from iron rocks. Smelt it in a furnace."
+sell_value = 3
