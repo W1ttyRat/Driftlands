@@ -14,6 +14,7 @@ var want_attack := false
 var hovered: Array = []
 var invulnerable := 0.0
 var knock := Vector2.ZERO
+## Where the player respawns after dying. Starts at the scene position; set it to move the base (a bed, a new island).
 @onready var spawn_point := global_position
 @onready var sprite: AnimatedSprite2D = $Sprite
 
