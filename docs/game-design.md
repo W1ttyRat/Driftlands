@@ -30,8 +30,8 @@ The player moves on one grid of islands and does everything with one button: lef
 7. **Furnace (Built).** Burns wood (8 s per piece) only while smelting. 2 iron ore make 1 iron ingot in 4 s. The screen says why it is idle.
 8. **Automation (Built).** A drill next to a rock or iron rock mines 1 piece every 6 s, forever, without using the rock up. It pushes the piece into a machine next to it, otherwise keeps it in its own slot.
    - **The chain:** iron rock → drill → furnace → ingots. You only bring wood and collect ingots.
-9. **Health and combat (Planned).** 5 hearts. An enemy touching you takes 1 heart. Food restores 1 heart.
-10. **Respawn (Planned).** At 0 hearts you respawn at your base on the starting island with full hearts and keep your inventory. Penalty: you lose 10% of your coins.
+9. **Health and combat (Built, food Planned).** 5 hearts. An enemy touching you takes 1 heart. Food restores 1 heart (no food exists yet).
+10. **Respawn (Built).** At 0 hearts you respawn at your base on the starting island with full hearts and keep your inventory. Penalty: you lose 10% of your coins.
 11. **Islands (Built for island 2).** You reach new islands by building a bridge to them. You craft bridge blocks in the crafting menu for coins (2 coins each, 1 s) and place them on water next to land, one block per cell, until the gap is closed (5 blocks to island 2). Island 3 is planned.
 12. **Coins and the Market (Built).** Enemies drop coins. The Market (10 wood + 10 stone) buys items: put a stack in its slot, pick an amount on the slider and press Sell. It pays wood 1, stone 1, iron ore 3, iron ingot 8, gold ore 10 coins each.
 13. **Droids (Planned).** A droid gathers on its island by itself and brings the items to you.
@@ -133,7 +133,7 @@ The resource you gather by hand in one stage is automated in the next. Iron ore 
 
 ## Prototype status
 
-3 of the 7 MVP goals are done: the inventory, crafting and the automation chain are on `main`, merged through 3 pull requests and covered by 121 automated checks.
+4 of the 7 MVP goals are done: the inventory, crafting, the automation chain and respawn are on `main`.
 
 | MVP goal (one-pager) | Status |
 | --- | --- |
@@ -143,12 +143,25 @@ The resource you gather by hand in one stage is automated in the next. Iron ore 
 | 2–3 islands | 2 islands (a bridge for coins) |
 | One droid with "no screen clutter" | Not started |
 | 1 basic enemy and 1 boss | Skeleton done, boss not started |
-| Respawn at base on death | Not started |
+| Respawn at base on death | Done |
 
 **Next implementation steps,** in order, each one pull request:
 
-- [ ] Health, the skeleton chasing and hitting you, respawn at base
+- [x] Health, the skeleton chasing and hitting you, respawn at base
 - [ ] Coins, the Market (done) and berries
 - [x] Island 2 with gold rocks, the bridge and skeletons (gold ingot and iron gear still to do)
 - [ ] The droid and the Droids menu
 - [ ] Island 3 and the Stone Golem, and the win screen
+
+**Not built yet, carried over from the old build plan** (small gaps, not MVP goals):
+
+- A chest, or any other way to move the furnace's ingots onward. The drill only feeds a machine next to it.
+- Saving and loading. Inventory, favorites and placed buildings are lost on exit (items already have an `id` for this).
+- Ground item drops. An item that does not fit in a full inventory is lost, with an "Inventory full!" message.
+- More furnace recipes. The only one is iron ingot, and furnaces take one input.
+- Audio, particles, screen shake, gamepad support and menus beyond inventory, crafting and machines.
+
+**Known limits** (intended for now):
+
+- Trees and rocks may regrow on bridge cells and block them, as in Forager. Revisit only if it annoys in play.
+- Bridge cells are stored in island 1's Data layer, and every placed block repaints the whole ground. Fine at this size; make it incremental if the map grows.
