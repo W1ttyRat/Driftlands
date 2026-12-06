@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Recipe" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Resource" path="res://data/items/gold_ore.tres" id="2_ore"]
+[ext_resource type="Resource" path="res://data/items/gold_ingot.tres" id="3_out"]
+[ext_resource type="Script" path="res://scripts/items/recipe.gd" id="4_rec"]
+
+[resource]
+script = ExtResource("4_rec")
+output = ExtResource("3_out")
+inputs = Dictionary[ExtResource("1_item"), int]({
+ExtResource("2_ore"): 2
+})
+category = 4
+craft_time = 5.0
+station = "furnace"
