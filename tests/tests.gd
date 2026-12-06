@@ -270,10 +270,14 @@ func test_mobs() -> void:
 	check(PlayerData.coins >= 2 and PlayerData.coins <= 4, "a dead skeleton drops 2-4 coins the player picks up (got %d)" % PlayerData.coins)
 	check(not is_instance_valid(mob) or mob.is_queued_for_deletion(), "the skeleton is gone")
 	var spawner: Node = world.get_node("Spawner")
-	check(spawner.spawn_mob() and spawner._mobs_on(1) == 1, "the spawner puts a new skeleton on island 2")
+	var mobs := func() -> int: return get_tree().get_nodes_in_group("mobs").size()
+	check(spawner.spawn_mob() and mobs.call() == 1, "the spawner puts a new skeleton on land")
 	spawner._mob_time = spawner.mob_interval
 	spawner._process(0.0)
-	check(spawner._mobs_on(1) == 2 and spawner._mobs_on(0) == 0, "the timed spawn adds a skeleton on island 2 and none on island 1")
+	check(mobs.call() == 2, "the timed spawn adds a skeleton")
+	spawner._mob_time = spawner.mob_interval
+	spawner._process(0.0)
+	check(mobs.call() == 2, "no more than max_mobs skeletons")
 	world.queue_free()
 	await get_tree().process_frame
 	PlayerData.coins = 0
@@ -352,10 +356,12 @@ func test_island_2() -> void:
 	check(spawner.spawn(1) and island_2.objects.get_used_cells().size() == before + 1, "regrowth works on island 2")
 	for m in get_tree().get_nodes_in_group("mobs"):
 		check(island_2.data.get_cell_source_id(world.cell_at(m.global_position)) != -1, "skeletons start on island 2")
-	for i in 10:
-		spawner.spawn_mob(1)
 	for m in get_tree().get_nodes_in_group("mobs"):
-		check(island_2.data.get_cell_source_id(world.cell_at(m.global_position)) != -1, "skeletons spawned for island 2 appear on island 2")
+		m.free()
+	for i in 10:
+		spawner.spawn_mob()
+	for m in get_tree().get_nodes_in_group("mobs"):
+		check(world.is_land(world.cell_at(m.global_position)), "spawned skeletons stand on land")
 	world.queue_free()
 	await get_tree().process_frame
 	PlayerData.coins = 0

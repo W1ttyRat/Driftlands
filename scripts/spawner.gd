@@ -10,14 +10,12 @@ extends Node
 @export var interval := 6.0
 @export var max_resources := 14
 
-## Skeletons live on island 2 and come back too, so there is always something to fight for coins.
+## Skeletons spawn on any land, bridges included, and come back too, so there is always something to fight for coins.
 @export var mob_scene: PackedScene
 @export var mob_interval := 20.0
 @export var max_mobs := 2
 
 const SOURCE := 1
-## Skeletons live only on island 2 (index 1); island 1 is safe.
-const MOB_ISLAND := 1
 
 @onready var world: Node2D = get_parent()
 @onready var player: Node2D = world.get_node("Player")
@@ -29,7 +27,7 @@ func _process(delta: float) -> void:
 	_mob_time += delta
 	if _mob_time >= mob_interval:
 		_mob_time = 0.0
-		if mob_scene and _mobs_on(MOB_ISLAND) < max_mobs:
+		if mob_scene and get_tree().get_nodes_in_group("mobs").size() < max_mobs:
 			spawn_mob()
 	_time += delta
 	if _time < interval:
@@ -48,13 +46,9 @@ func spawn(island := 0) -> bool:
 	world.islands[island].objects.set_cell(cells.pick_random(), SOURCE, Vector2i.ZERO, _pick(weights if island == 0 else gold_weights))
 	return true
 
-func _mobs_on(island: int) -> int:
-	return get_tree().get_nodes_in_group("mobs").filter(func(m: Node2D) -> bool:
-		return world.islands[island].data.get_cell_source_id(world.cell_at(m.global_position)) != -1).size()
-
-## Puts a mob on a free cell of island `island` at least 5 cells from the player. Returns false if none was free.
-func spawn_mob(island := MOB_ISLAND) -> bool:
-	var cells: Array = world.islands[island].data.get_used_cells().filter(func(c: Vector2i) -> bool:
+## Puts a mob on a free land cell (any island, bridges included) at least 5 cells from the player. Returns false if none was free.
+func spawn_mob() -> bool:
+	var cells: Array = world.land_cells().filter(func(c: Vector2i) -> bool:
 		return world.is_free(c) and world.cell_center(c).distance_to(player.global_position) > 80.0)
 	if cells.is_empty():
 		return false

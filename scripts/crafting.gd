@@ -1,8 +1,8 @@
 extends Node
 ## Autoload "Crafting": the recipe list, favourites and the crafting queue.
 ## Queuing takes the ingredients straight away. Items are made one at a time, each taking the
-## recipe's craft_time, and land in the inventory when done. Coins (Recipe.coin_cost) are taken the same way. Cancelling a job gives back the
-## ingredients for whatever was not made yet, and is refused if they would not fit.
+## recipe's craft_time, and land in the inventory when done. Coins (Recipe.coin_cost) are taken the same way.
+## Cancelling a job gives back the ingredients for whatever was not made yet, and is refused if they would not fit.
 ## If the inventory is full when an item finishes, the job waits.
 
 signal queue_changed

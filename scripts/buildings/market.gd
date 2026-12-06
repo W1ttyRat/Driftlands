@@ -37,7 +37,10 @@ func _process(_delta: float) -> void:
 	_slider.max_value = maxi(s.count if s else 1, 1)
 	_slider.editable = s != null and s.count > 1
 	_button.disabled = s == null
-	_label.text = "Sell %d for %d coins" % [int(_slider.value), int(_slider.value) * s.item.sell_value] if s else "Nothing to sell"
+	if s == null:
+		_label.text = "Nothing to sell"
+		return
+	_label.text = "Sell %d for %d coins" % [int(_slider.value), int(_slider.value) * s.item.sell_value]
 
 ## Sells `amount` of what is in the slot. Returns false if there is not that much.
 func sell(amount: int) -> bool:
