@@ -1,6 +1,7 @@
 extends StaticBody2D
 # Anything the sword can hit: tree, rock, skeleton. Dies after `hits` damage and gives `drop` to the player.
 @export var hits := 3
+@onready var max_hits := hits
 @export var drop: ItemData
 @export var drop_count := 1
 ## A held tool with this tool_type does its full power here: "axe", "pickaxe" or "sword".
@@ -13,6 +14,7 @@ func take_hit(dmg := 1) -> void:
 	if hits <= 0:
 		return
 	hits -= dmg
+	HealthBar.update(self, hits, max_hits)
 	modulate = Color(1, 0.4, 0.4)
 	create_tween().tween_property(self, "modulate", Color.WHITE, 0.15)
 	if hits > 0:
