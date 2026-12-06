@@ -13,6 +13,7 @@ const TILES := {
 
 @onready var ground: TileMapLayer = $Ground
 @onready var buildings: Node2D = $Buildings
+@onready var droids: Node2D = $Droids
 ## Island 1 (the base) and island 2 (gold, skeletons). Each has its own Data and Objects layers; regrowth is counted per island.
 @onready var islands: Array[Node2D] = [$Island1, $Island2]
 
@@ -52,6 +53,13 @@ func cell_at(global_pos: Vector2) -> Vector2i:
 ## The cell's centre in world space. Buildings and resources stand with their base on it.
 func cell_center(cell: Vector2i) -> Vector2:
 	return islands[0].objects.to_global(islands[0].objects.map_to_local(cell))
+
+## The island whose land holds `cell` (bridge cells belong to island 1), or island 1 for water.
+func island_at(cell: Vector2i) -> Node2D:
+	for i in islands:
+		if i.data.get_cell_source_id(cell) != -1:
+			return i
+	return islands[0]
 
 func is_land(cell: Vector2i) -> bool:
 	return islands.any(func(i: Node2D) -> bool: return i.data.get_cell_source_id(cell) != -1)

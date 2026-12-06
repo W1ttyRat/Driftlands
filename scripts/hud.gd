@@ -1,13 +1,14 @@
 extends CanvasLayer
 ## Hotbar, pickup messages, crafting queue, and the menus: Tab / I = inventory, Q = crafting,
-## and the machine screen when you click a machine (furnace, drill). One menu at a time; Esc closes it.
+## R = droids, and the machine screen when you click a machine (furnace, drill). One menu at a time; Esc closes it.
 
 @onready var hotbar: Control = $Hotbar
 @onready var toasts: VBoxContainer = $Toasts
 @onready var inventory: Control = $InventoryScreen
 @onready var crafting: Control = $CraftingScreen
 @onready var machine: Control = $MachineScreen
-@onready var menus: Array[Control] = [inventory, crafting, machine]
+@onready var droids: Control = $DroidsScreen
+@onready var menus: Array[Control] = [inventory, crafting, machine, droids]
 
 func _ready() -> void:
 	for m in menus:
@@ -68,6 +69,8 @@ func _input(event: InputEvent) -> void:
 		toggle(inventory)
 	elif event.is_action_pressed("crafting"):
 		toggle(crafting)
+	elif event.is_action_pressed("droids"):
+		toggle(droids)
 	else:
 		return
 	get_viewport().set_input_as_handled()

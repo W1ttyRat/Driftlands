@@ -1,5 +1,6 @@
 extends StaticBody2D
-# Anything the sword can hit: tree, rock, skeleton. Dies after `hits` damage and gives `drop` to the player.
+# Anything the sword can hit: tree, rock, skeleton. Dies after `hits` damage and gives `drop` to the player
+# (or to whoever hit it, if they pass `collect`: a droid keeps what it gathers).
 @export var hits := 3
 @onready var max_hits := hits
 @export var drop: ItemData
@@ -10,7 +11,7 @@ extends StaticBody2D
 func set_hover(on: bool) -> void:
 	Highlight.set_on(self, on)
 
-func take_hit(dmg := 1) -> void:
+func take_hit(dmg := 1, collect := Callable()) -> void:
 	if hits <= 0:
 		return
 	hits -= dmg
@@ -19,7 +20,9 @@ func take_hit(dmg := 1) -> void:
 	create_tween().tween_property(self, "modulate", Color.WHITE, 0.15)
 	if hits > 0:
 		return
-	if drop:
+	if drop and collect.is_valid():
+		collect.call(drop, drop_count)
+	elif drop:
 		PlayerData.give(drop, drop_count)
 	var layer := get_parent() as TileMapLayer
 	if layer:

@@ -52,6 +52,9 @@ collision_enabled = false
 [node name="Buildings" type="Node2D" parent="."]
 y_sort_enabled = true
 
+[node name="Droids" type="Node2D" parent="."]
+y_sort_enabled = true
+
 [node name="Skeleton" parent="." unique_id=339870682 instance=ExtResource("3_w7kh3")]
 position = Vector2(392, 88)
 
