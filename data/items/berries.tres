@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/icons/berries.png" id="1_icon"]
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="2_script"]
+
+[resource]
+script = ExtResource("2_script")
+id = &"berries"
+name = "Berries"
+icon = ExtResource("1_icon")
+description = "Picked from berry bushes. Hold them and click to eat one: +1 heart."
+kind = 3
+heals = 1
+sell_value = 1

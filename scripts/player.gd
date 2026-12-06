@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 	var held := PlayerData.held()
 	var placing := held != null and held.building != null
 	_update_hover(placing)
-	if want_attack and not swinging and not placing:
+	if want_attack and not swinging and not placing and not PlayerData.eat():  # holding food while hurt: a click eats
 		use(_aim())
 	want_attack = false
 

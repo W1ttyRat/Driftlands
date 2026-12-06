@@ -1,6 +1,6 @@
 class_name Droid
 extends Node2D
-## A droid. Placed on an island, it flies to the nearest tree or rock there, chops or mines it
+## A droid. Placed on an island, it flies to the nearest tree, rock or berry bush there, chops, mines or picks it
 ## (1 damage a second), keeps what drops, and once it carries CAPACITY items (or the island is
 ## empty) it flies to the player and hands them over. Then it starts again. With nothing to do it
 ## hovers next to the player. It flies, so water and bridges don't matter, it blocks nothing and
@@ -141,7 +141,7 @@ func _gather(delta: float) -> void:
 func _collect(it: ItemData, n: int) -> void:
 	carried[it] = carried.get(it, 0) + n
 
-## The nearest tree or rock on its island that drops something and no other droid is after.
+## The nearest tree, rock or berry bush on its island that drops something and no other droid is after.
 func _find_target() -> Node2D:
 	var taken := get_tree().get_nodes_in_group("droids").filter(
 		func(d: Node) -> bool: return d != self).map(func(d: Node) -> Variant: return d.target)  # Variant: may be freed

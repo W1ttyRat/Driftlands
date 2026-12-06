@@ -2,7 +2,7 @@ class_name ItemData
 extends Resource
 ## One kind of item (Wood, Stone Axe, ...). Each item is a .tres file in data/items/; edit it in the inspector.
 
-enum Kind { TOOL, BUILDING, RESOURCE }  # also the order "Sort" puts them in
+enum Kind { TOOL, BUILDING, RESOURCE, FOOD }  # also the order "Sort" puts them in
 
 @export var id: StringName
 @export var name := ""
@@ -29,6 +29,10 @@ enum Kind { TOOL, BUILDING, RESOURCE }  # also the order "Sort" puts them in
 @export_group("Fuel")
 ## Seconds one of these burns in a furnace. 0 = not a fuel.
 @export_range(0.0, 600.0, 0.1, "suffix:s") var fuel_time := 0.0
+
+@export_group("Food")
+## For kind Food: hearts one restores when eaten (hold it and click).
+@export_range(0, 5) var heals := 0
 
 func sort_key() -> String:
 	return "%d %s" % [kind, name]

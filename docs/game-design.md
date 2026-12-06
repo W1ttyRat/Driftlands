@@ -15,13 +15,13 @@ The player moves on one grid of islands and does everything with one button: lef
 
 1. **Movement (Built).** W A S D, 70 px/s. Water blocks you. You stand still while a menu is open, but the game keeps running: skeletons still move and can hurt you, and machines keep working. This is a deliberate decision, not a bug (no pause).
 2. **Gathering (Built).** Left click swings toward the cursor in 4 directions. The mouse is a small X with a dotted line from the player, and the target gets a white outline and L corners. Once damaged, trees, rocks and enemies show a health bar above them. Trees, rocks and enemies take 3 hits by hand, 2 with the matching stone tool. Iron rocks take 4 hits and gold rocks 5. Iron tools hit for 3: the iron pickaxe breaks a rock in 1 swing and an iron or gold rock in 2, and the iron sword kills a skeleton in 1.
-   - A tree gives 3 wood. A rock gives 3 stone. An iron rock gives 2 iron ore. A gold rock gives 2 gold ore.
+   - A tree gives 3 wood. A rock gives 3 stone. An iron rock gives 2 iron ore. A gold rock gives 2 gold ore. A berry bush gives 2 berries in 1 swing.
    - **Tools:** the axe is strong against trees, the pickaxe against rocks and the sword against enemies. Anything else does 1 damage.
-3. **Regrowth (Built).** Every 6 s a tree, rock, iron rock or gold rock grows on a free cell, up to 14 per island (gold rocks only on island 2). You can't run out.
+3. **Regrowth (Built).** Every 6 s a tree, rock, iron rock, berry bush or gold rock grows on a free cell, up to 14 per island (berry bushes only on island 1, gold rocks only on island 2, nothing on island 3). You can't run out.
 4. **Inventory (Built).** 32 slots: 8 hotbar + 24 bag. Same items stack.
    - Drag to move, swap or merge. Shift+click sends a stack across. Right click splits it.
    - **Sort** orders the bag only, so your hotbar layout stays.
-   - New tools and buildings go to the hotbar, resources to the bag.
+   - New tools, buildings and food go to the hotbar, resources to the bag.
 5. **Crafting (Built).** Q opens a separate crafting screen with categories (Tools, Weapons, Buildings, Machines, Resources, Food), a search box and favorites. Pick a recipe to see what it needs; missing items show in red.
    - Ingredients are taken when you queue. Each item takes its craft time.
    - Cancelling a job gives the ingredients back.
@@ -30,10 +30,10 @@ The player moves on one grid of islands and does everything with one button: lef
 7. **Furnace (Built).** Burns wood (8 s per piece) only while smelting. 2 iron ore make 1 iron ingot in 4 s. The screen says why it is idle.
 8. **Automation (Built).** A drill next to a rock or iron rock mines 1 piece every 6 s, forever, without using the rock up. It pushes the piece into a machine next to it, otherwise keeps it in its own slot.
    - **The chain:** iron rock → drill → furnace → ingots. You only bring wood and collect ingots.
-9. **Health and combat (Built, food Planned).** 5 hearts. An enemy touching you takes 1 heart. Food restores 1 heart (no food exists yet).
+9. **Health, combat and food (Built).** 5 hearts. An enemy touching you takes 1 heart. Hold berries and click while you are missing hearts to eat one: +1 heart. At full hearts the click swings as usual.
 10. **Respawn (Built).** At 0 hearts you respawn at your base on the starting island with full hearts and keep your inventory. Penalty: you lose 10% of your coins.
 11. **Islands (Built for island 2).** You reach new islands by building a bridge to them. You craft bridge blocks in the crafting menu for coins (2 coins each, 1 s) and place them on water next to land, one block per cell, until the gap is closed (5 blocks to island 2, 5 more to island 3). Island 3 is the boss arena: nothing grows back there and no skeletons spawn.
-12. **Coins and the Market (Built).** Enemies drop coins. The Market (10 wood + 10 stone) buys items: put a stack in its slot, pick an amount on the slider and press Sell. It pays wood 1, stone 1, iron ore 3, iron ingot 8, gold ore 10 coins each.
+12. **Coins and the Market (Built).** Enemies drop coins. The Market (10 wood + 10 stone) buys items: put a stack in its slot, pick an amount on the slider and press Sell. It pays wood 1, stone 1, iron ore 3, iron ingot 8, gold ore 10, gold ingot 25, berries 1 coin each.
 13. **Droids (Built).** Place a droid on an island and it gathers there by itself: it flies to the nearest tree or rock on that island, hits it once a second, and once it carries 10 items it flies to you and hands them over. With nothing to do it hovers next to you. It flies, blocks nothing and can't be hurt; two droids never work the same tree or rock.
     - **No screen clutter:** the Droids menu (R) counts your droids per island, shows what they are doing, draws them all Normal, Small or Hidden (hidden ones keep working), and calls them all back into your inventory with what they carry.
 
@@ -62,7 +62,7 @@ The prototype has 6 resources and 12 craftable items, all 12 built. Numbers for 
 | Stone | Rocks, 3 per rock | Tools, furnace, drill | Built |
 | Iron ore | Iron rocks, 2 per rock; a drill | Smelted into iron ingots | Built |
 | Gold ore | Gold rocks on island 2, 2 per rock; a drill | Smelted into gold ingots | Built |
-| Berries | Berry bushes on the starting island | Food: restores 1 heart | Planned |
+| Berries | Berry bushes on the starting island, 2 per bush; they grow back there | Food: restores 1 heart; sells for 1 coin | Built |
 | Coins | Enemies; selling at the Market | Bridge blocks (crafted for coins) | Built |
 
 **Craftable items**
@@ -134,12 +134,12 @@ The resource you gather by hand in one stage is automated in the next. Iron ore 
 
 ## Prototype status
 
-6 of the 7 MVP goals are done: the inventory, the automation chain, 3 islands, the droid, the enemy and boss, and respawn. Only berries are left, the fifth resource.
+All 7 MVP goals are done: the inventory, 5 resources and 12 craftables, the automation chain, 3 islands, the droid, the enemy and boss, and respawn.
 
 | MVP goal (one-pager) | Status |
 | --- | --- |
 | Basic inventory with sorting and stacking | Done |
-| 5–6 resources and about 10 craftables | 4 resources (wood, stone, iron ore, gold ore) and 12 craftables done |
+| 5–6 resources and about 10 craftables | Done: 5 resources (wood, stone, iron ore, gold ore, berries) and 12 craftables |
 | One working automation chain (drill → furnace → ingots) | Done |
 | 2–3 islands | Done: 3 islands, joined by bridges bought with coins |
 | One droid with "no screen clutter" | Done |
@@ -149,7 +149,7 @@ The resource you gather by hand in one stage is automated in the next. Iron ore 
 **Next implementation steps,** in order, each one pull request:
 
 - [x] Health, the skeleton chasing and hitting you, respawn at base
-- [ ] Coins, the Market (done) and berries
+- [x] Coins, the Market and berries
 - [x] Island 2 with gold rocks, the bridge and skeletons (gold ingot and iron gear done too)
 - [x] The droid and the Droids menu
 - [x] Island 3 and the Stone Golem, and the win screen

@@ -29,6 +29,7 @@ const IRON_SWORD_RECIPE := preload("res://data/recipes/iron_sword.tres")
 const DROID_ITEM := preload("res://data/items/droid.tres")
 const DROID_RECIPE := preload("res://data/recipes/droid.tres")
 const GOLEM_CORE := preload("res://data/items/golem_core.tres")
+const BERRIES := preload("res://data/items/berries.tres")
 
 var failures := 0
 var checks := 0
@@ -56,6 +57,7 @@ func _ready() -> void:
 	await test_island_2()
 	await test_droids()
 	await test_golem()
+	await test_berries()
 	await test_world()
 	check(world_done, "the world play-through ran to the end (no script error)")
 	print("%d/%d checks passed" % [checks - failures, checks])
@@ -468,7 +470,7 @@ func test_droids() -> void:
 	check(world.is_free(cell), "it blocks nothing")
 
 	# It gathers on its own and brings what it gets to the player.
-	var gathered := func() -> int: return PlayerData.inventory.count(WOOD) + PlayerData.inventory.count(STONE) + PlayerData.inventory.count(IRON_ORE)
+	var gathered := func() -> int: return PlayerData.inventory.count(WOOD) + PlayerData.inventory.count(STONE) + PlayerData.inventory.count(IRON_ORE) + PlayerData.inventory.count(BERRIES)
 	await fast_until(func() -> bool: return d1.state == Droid.State.GATHER, 20000)
 	check(d1.state == Droid.State.GATHER and d1.target.get_parent() == world.islands[0].objects, "it flies to a tree or rock on its island and works on it")
 	await fast_until(func() -> bool: return gathered.call() > 0, 60000)
@@ -686,6 +688,80 @@ func test_golem() -> void:
 	PlayerData.notice.disconnect(listen)
 	PlayerData.has_won = false
 	PlayerData.coins = 0
+	world.queue_free()
+	await get_tree().process_frame
+	reset_player()
+
+# --- Berries ---------------------------------------------------------------
+
+func test_berries() -> void:
+	reset_player()
+	PlayerData.health = PlayerData.MAX_HEALTH
+	var world: Node = load("res://scenes/world.tscn").instantiate()
+	add_child(world)
+	for i in 5:
+		await get_tree().physics_frame
+	world.get_node("Spawner").set_process(false)
+	for m in get_tree().get_nodes_in_group("mobs"):
+		m.free()
+	var player: Node2D = world.get_node("Player")
+	var spawner: Node = world.get_node("Spawner")
+	var shots := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shots="):
+			shots = arg.trim_prefix("--shots=")
+
+	# Berry bushes grow on the starting island, and come back there with regrowth.
+	var bushes: Array = world.islands[0].objects.get_children().filter(func(n: Node) -> bool: return n.drop == BERRIES)
+	check(bushes.size() == 3, "island 1 starts with 3 berry bushes")
+	check(spawner.weights.has(5) and not spawner.gold_weights.has(5), "berry bushes regrow on island 1 only")
+	check(BERRIES.kind == ItemData.Kind.FOOD and BERRIES.heals == 1 and BERRIES.sell_value == 1, "berries are food: 1 heart, sell for 1 coin")
+	var market: Node = MARKET_ITEM.building.instantiate()
+	check(market.inventory.accepts(0, BERRIES) and market.info().contains("berries 1"), "the Market takes berries and lists their price")
+	market.free()
+
+	# One swing by hand picks a bush: 2 berries, straight to the hotbar so they are ready to eat.
+	var bush: Node2D = bushes[0]
+	await stand_next_to(player, bush)
+	await swing(player, "right")
+	await get_tree().physics_frame
+	check(PlayerData.inventory.count(BERRIES) == 2 and PlayerData.inventory.get_stack(0).item == BERRIES, "a bush gives 2 berries, into the hotbar")
+	check(not is_instance_valid(bush), "the picked bush is gone")
+
+	# Eating: only while holding food and missing hearts.
+	PlayerData.select(0)
+	check(not PlayerData.eat() and PlayerData.inventory.count(BERRIES) == 2, "at full hearts nothing is eaten")
+	PlayerData.health = 3
+	check(PlayerData.eat() and PlayerData.health == 4 and PlayerData.inventory.count(BERRIES) == 1, "eating a berry gives 1 heart and uses it")
+	player.want_attack = true
+	await get_tree().physics_frame
+	check(PlayerData.health == 5 and PlayerData.inventory.count(BERRIES) == 0 and not player.swinging, "holding berries while hurt, a click eats one instead of swinging")
+	PlayerData.give(BERRIES, 2)
+	player.want_attack = true
+	await get_tree().physics_frame
+	check(PlayerData.inventory.count(BERRIES) == 2 and player.swinging, "at full hearts the click swings as usual")
+	while player.swinging:
+		await get_tree().process_frame
+	PlayerData.health = 2
+	PlayerData.give(SWORD)
+	PlayerData.select(1)
+	check(PlayerData.held() == SWORD and not PlayerData.eat() and PlayerData.health == 2, "food in another slot is not eaten")
+	var inv := Inventory.new(2)
+	inv.add(BERRIES, 1)
+	inv.add(WOOD, 1)
+	inv.sort_range(0, 2)
+	check(describe(inv) == "wood:1 berries:1", "Sort puts food after resources")
+
+	if shots != "":
+		PlayerData.select(0)
+		PlayerData.health = 3
+		PlayerData.eat()
+		player.global_position = bushes[1].global_position + Vector2(-14, 4)
+		for i in 20:
+			await get_tree().process_frame
+		await save_shot(shots + "/berries.png")
+
+	PlayerData.health = PlayerData.MAX_HEALTH
 	world.queue_free()
 	await get_tree().process_frame
 	reset_player()

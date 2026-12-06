@@ -4,8 +4,8 @@ extends Node
 ## right next to the player.
 
 ## Scene tile ids from tileset.tres (Scenes Collection, source 1) -> relative chance.
-## 1 = tree, 2 = rock, 3 = iron rock, 4 = gold rock. One table per island (world.islands).
-@export var weights: Dictionary[int, int] = {1: 45, 2: 35, 3: 20}
+## 1 = tree, 2 = rock, 3 = iron rock, 4 = gold rock, 5 = berry bush. `weights` is island 1's table, `gold_weights` island 2's.
+@export var weights: Dictionary[int, int] = {1: 40, 2: 30, 3: 18, 5: 12}
 @export var gold_weights: Dictionary[int, int] = {2: 30, 3: 20, 4: 50}
 @export var interval := 6.0
 @export var max_resources := 14
