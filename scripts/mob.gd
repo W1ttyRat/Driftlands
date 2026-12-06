@@ -2,6 +2,7 @@ extends CharacterBody2D
 # A skeleton: wanders, chases the player when close, hurts on touch, drops coins when killed.
 # Hit/hover interface matches hittable.gd, so the player's swing treats it like a tree or rock.
 @export var hits := 3
+var max_hits := 0
 ## A held tool with this tool_type does its full power here.
 @export var weak_to := "sword"
 @export var coins_min := 2
@@ -77,7 +78,10 @@ func set_hover(on: bool) -> void:
 func take_hit(dmg := 1) -> void:
 	if hits <= 0:
 		return
+	if max_hits == 0:
+		max_hits = hits
 	hits -= dmg
+	HealthBar.update(self, hits, max_hits)
 	modulate = Color(1, 0.4, 0.4)
 	create_tween().tween_property(self, "modulate", Color.WHITE, 0.15)
 	if player:

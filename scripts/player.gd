@@ -18,6 +18,9 @@ var knock := Vector2.ZERO
 @onready var spawn_point := global_position
 @onready var sprite: AnimatedSprite2D = $Sprite
 
+func _ready() -> void:
+	add_child(Reticle.new())
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
 		want_attack = true
