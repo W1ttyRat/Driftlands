@@ -251,6 +251,10 @@ func test_iron_gold_gear() -> void:
 	check(f.info().contains("Gold Ore -> 1 Gold Ingot"), "the furnace screen lists the gold smelt")
 	f.free()
 	check(GOLD_INGOT.sell_value > 2 * GOLD_ORE.sell_value, "a gold ingot sells for more than the 2 ore it took")
+	var market: Node = load("res://scenes/buildings/market.tscn").instantiate()
+	add_child(market)
+	check(market.inventory.add(GOLD_INGOT, 1) == 0 and market.info().contains("gold ingot 25"), "the Market takes gold ingots and its help text lists their price")
+	market.free()
 
 	var book: Array = Crafting.BOOK.recipes
 	check(book.has(IRON_PICK_RECIPE) and book.has(IRON_SWORD_RECIPE), "the iron pickaxe and sword are in the crafting menu")
