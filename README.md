@@ -41,6 +41,13 @@ The mouse is a small X with a dotted line from the player, and the object a swin
 
 Windows note: the project is set to Direct3D 12 (`project.godot`, `rendering_device/driver.windows`). If your GPU doesn't support it, change that setting under Project Settings > Rendering > Rendering Device > Driver.
 
+## Building a Windows version
+For playtests without Godot: the project has a **Windows Desktop** export preset (`export_presets.cfg`). Install Godot's export templates once (**Editor > Manage Export Templates > Download and Install**), then use **Project > Export > Windows Desktop > Export Project**, or from the project folder:
+```
+Godot_v4.7.2-stable_win64_console.exe --headless --path . --export-release "Windows Desktop" build/Driftlands/Driftlands.exe
+```
+It makes one `Driftlands.exe` with the game inside (tests, docs and addons left out). `build/` is git-ignored. Windows may warn about the unsigned exe the first time: **More info > Run anyway**.
+
 ## Project layout
 | Path | What |
 |---|---|
