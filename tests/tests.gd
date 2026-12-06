@@ -13,6 +13,7 @@ const AXE_RECIPE := preload("res://data/recipes/stone_axe.tres")
 const IRON_ORE := preload("res://data/items/iron_ore.tres")
 const GOLD_ORE := preload("res://data/items/gold_ore.tres")
 const MARKET_ITEM := preload("res://data/items/market.tres")
+const BLOCK_RECIPE := preload("res://data/recipes/bridge_block.tres")
 const BLOCK := preload("res://data/items/bridge_block.tres")
 const INGOT := preload("res://data/items/iron_ingot.tres")
 const FURNACE_ITEM := preload("res://data/items/furnace.tres")
@@ -290,22 +291,36 @@ func test_island_2() -> void:
 	spawner.set_process(false)
 	var gap := Vector2i(15, 5)
 	check(not world.is_land(gap) and world.is_land(Vector2i(14, 5)) and world.is_land(Vector2i(20, 5)), "island 2 is separate land across the water")
-	# The Market sells items for coins and bridge blocks for coins.
+	# The Market sells only what you put in and confirm; bridge blocks are crafted for coins.
 	var market: Node = MARKET_ITEM.building.instantiate()
 	world.buildings.add_child(market)
 	market.global_position = world.cell_center(Vector2i(8, 8))
 	check(market.inventory.accepts(0, GOLD_ORE) and not market.inventory.accepts(0, FURNACE_ITEM), "the market takes only items that sell")
 	PlayerData.coins = 0
-	market.inventory.add(GOLD_ORE, 3)
-	for i in 3:
+	market.inventory.add(GOLD_ORE, 5)
+	var ui: Control = market.controls()
+	add_child(ui)
+	for i in 2:
 		await get_tree().process_frame
-	check(PlayerData.coins == 30 and market.inventory.get_stack(0) == null, "the market pays 10 coins per gold ore")
+	check(PlayerData.coins == 0 and market.inventory.count(GOLD_ORE) == 5, "nothing is sold until Sell is pressed")
+	var slider: HSlider = ui.get_child(0)
+	check(slider.max_value == 5 and (ui.get_child(1) as Label).text == "Sell 1 for 10 coins", "the slider goes up to the stack and shows the price")
+	slider.value = 3
+	await get_tree().process_frame
+	check((ui.get_child(1) as Label).text == "Sell 3 for 30 coins", "the label follows the slider")
+	(ui.get_child(2) as Button).pressed.emit()
+	check(PlayerData.coins == 30 and market.inventory.count(GOLD_ORE) == 2, "Sell pays the chosen amount and keeps the rest")
+	check(not market.sell(9) and PlayerData.coins == 30, "selling more than is there is refused")
+	ui.queue_free()
 	PlayerData.coins = 1
-	check(not market.buy_block() and PlayerData.inventory.count(BLOCK) == 0, "a bridge block needs coins")
-	PlayerData.coins = market.block_cost * 6 + 1
-	for i in 6:
-		market.buy_block()
-	check(PlayerData.inventory.count(BLOCK) == 6 and PlayerData.coins == 1, "bridge blocks are bought for coins")
+	check(not Crafting.can_queue(BLOCK_RECIPE, 1), "a bridge block needs 2 coins")
+	PlayerData.coins = 13
+	check(Crafting.enqueue(BLOCK_RECIPE, 6) and PlayerData.coins == 1, "queuing 6 bridge blocks takes 12 coins")
+	check(Crafting.cancel(0) and PlayerData.coins == 13, "cancelling gives the coins back")
+	Crafting.enqueue(BLOCK_RECIPE, 6)
+	for i in 8:
+		Crafting._process(1.0)
+	check(PlayerData.inventory.count(BLOCK) == 6 and Crafting.queue.is_empty(), "the bridge blocks are crafted")
 	var player: Node2D = world.get_node("Player")
 	var placer: Node = world.get_node("Placer")
 	select_item(BLOCK)

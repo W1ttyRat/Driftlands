@@ -3,6 +3,7 @@ extends Control
 ## across all categories). Right: the picked recipe with its ingredient table, quantity and Craft.
 ## Recipes you cannot afford right now are dimmed.
 
+const COIN := preload("res://Tiny Adventure Pack Plus/Other/Items/Misc/Coin.png")
 const ALL := -1
 const FAVORITES := -2
 
@@ -44,6 +45,7 @@ func _ready() -> void:
 	%Favorite.pressed.connect(func() -> void: Crafting.toggle_favorite(selected))
 
 	PlayerData.inventory.changed.connect(_refresh)
+	PlayerData.coins_changed.connect(_refresh)
 	Crafting.queue_changed.connect(_refresh)
 	Crafting.favorites_changed.connect(_build_grid)
 	visibility_changed.connect(func() -> void: if visible: _build_grid())
@@ -151,6 +153,20 @@ func _fill_table(r: Recipe, inv: Inventory) -> void:
 		%Table.add_child(name_box)
 		%Table.add_child(_cell(str(need * qty)))
 		%Table.add_child(_cell(str(have), &"" if have >= need * qty else &"Missing"))
+	if r.coin_cost > 0:
+		%Table.add_child(_cell(str(r.coin_cost)))
+		var coin_box := HBoxContainer.new()
+		coin_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var pic := TextureRect.new()
+		pic.texture = COIN
+		pic.custom_minimum_size = Vector2(32, 32)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		coin_box.add_child(pic)
+		coin_box.add_child(_cell("Coins"))
+		%Table.add_child(coin_box)
+		%Table.add_child(_cell(str(r.coin_cost * qty)))
+		%Table.add_child(_cell(str(PlayerData.coins), &"" if PlayerData.coins >= r.coin_cost * qty else &"Missing"))
 
 func _cell(text: String, variation := &"") -> Label:
 	var l := Label.new()

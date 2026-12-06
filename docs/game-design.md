@@ -32,8 +32,8 @@ The player moves on one grid of islands and does everything with one button: lef
    - **The chain:** iron rock → drill → furnace → ingots. You only bring wood and collect ingots.
 9. **Health and combat (Planned).** 5 hearts. An enemy touching you takes 1 heart. Food restores 1 heart.
 10. **Respawn (Planned).** At 0 hearts you respawn at your base on the starting island with full hearts and keep your inventory. Penalty: you lose 10% of your coins.
-11. **Islands (Built for island 2).** You reach new islands by building a bridge to them. You buy bridge blocks at the Market (2 coins each) and place them on water next to land, one block per cell, until the gap is closed (5 blocks to island 2). Island 3 is planned.
-12. **Coins and the Market (Built).** Enemies drop coins. The Market (10 wood + 10 stone) buys the items you put in its slot: wood 1, stone 1, iron ore 3, iron ingot 8, gold ore 10 coins each. It also sells bridge blocks.
+11. **Islands (Built for island 2).** You reach new islands by building a bridge to them. You craft bridge blocks in the crafting menu for coins (2 coins each, 1 s) and place them on water next to land, one block per cell, until the gap is closed (5 blocks to island 2). Island 3 is planned.
+12. **Coins and the Market (Built).** Enemies drop coins. The Market (10 wood + 10 stone) buys items: put a stack in its slot, pick an amount on the slider and press Sell. It pays wood 1, stone 1, iron ore 3, iron ingot 8, gold ore 10 coins each.
 13. **Droids (Planned).** A droid gathers on its island by itself and brings the items to you.
     - **No screen clutter:** a Droids menu hides, shrinks or recalls them all.
 
@@ -63,7 +63,7 @@ The prototype has 6 resources and 11 craftable items. 6 of the craftables are bu
 | Iron ore | Iron rocks, 2 per rock; a drill | Smelted into iron ingots | Built |
 | Gold ore | Gold rocks on island 2, 2 per rock; a drill | Smelted into gold ingots | Built (smelting planned) |
 | Berries | Berry bushes on the starting island | Food: restores 1 heart | Planned |
-| Coins | Enemies; selling at the Market | Bridge blocks | Built |
+| Coins | Enemies; selling at the Market | Bridge blocks (crafted for coins) | Built |
 
 **Craftable items**
 
@@ -78,7 +78,7 @@ The prototype has 6 resources and 11 craftable items. 6 of the craftables are bu
 | Gold ingot | 2 gold ore, 5 s | Furnace | Droid; sells for the most coins | Planned |
 | Iron pickaxe | 3 iron ingots + 2 wood | Hand | Mines rocks and gold rocks faster | Planned |
 | Iron sword | 3 iron ingots + 2 wood | Hand | Needed to beat the boss | Planned |
-| Market | 10 wood + 10 stone, 5 s | Hand | Sells items for coins, sells bridge blocks | Built |
+| Market | 10 wood + 10 stone, 5 s | Hand | Sells items for coins (slider and Sell button) | Built |
 | Droid | 2 iron ingots + 1 gold ingot | Hand | Gathers on its own | Planned |
 
 **World objects:** trees, rocks, iron rocks and gold rocks can be harvested and grow back. A drill turns any rock next to it into an endless deposit.

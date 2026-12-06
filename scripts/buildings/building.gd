@@ -46,9 +46,9 @@ func working_text() -> String:
 func info() -> String:
 	return ""
 
-## Buttons on the machine screen: {"text": String, "cost": coins (the button is off without them), "call": Callable}.
-func actions() -> Array[Dictionary]:
-	return []
+## Extra controls the machine screen shows next to the slots (the market's amount slider and Sell button), or null.
+func controls() -> Control:
+	return null
 
 ## Puts this building and its contents into the player's inventory and removes it.
 ## Refused (returns false, nothing changes) if not all of it fits.

@@ -1,7 +1,7 @@
 extends Node
 ## Autoload "Crafting": the recipe list, favourites and the crafting queue.
 ## Queuing takes the ingredients straight away. Items are made one at a time, each taking the
-## recipe's craft_time, and land in the inventory when done. Cancelling a job gives back the
+## recipe's craft_time, and land in the inventory when done. Coins (Recipe.coin_cost) are taken the same way. Cancelling a job gives back the
 ## ingredients for whatever was not made yet, and is refused if they would not fit.
 ## If the inventory is full when an item finishes, the job waits.
 
@@ -32,7 +32,7 @@ func recipe_using(item: ItemData, station: String) -> Recipe:
 
 func can_queue(recipe: Recipe, times: int) -> bool:
 	return recipe.by_hand() and times > 0 and queue.size() < MAX_JOBS \
-		and PlayerData.inventory.has_all(recipe.costs(times))
+		and PlayerData.coins >= recipe.coin_cost * times and PlayerData.inventory.has_all(recipe.costs(times))
 
 func enqueue(recipe: Recipe, times := 1) -> bool:
 	if not can_queue(recipe, times):
@@ -40,6 +40,7 @@ func enqueue(recipe: Recipe, times := 1) -> bool:
 	var costs := recipe.costs(times)
 	for item in costs:
 		PlayerData.inventory.remove(item, costs[item])
+	PlayerData.add_coins(-recipe.coin_cost * times)
 	var job := Job.new()
 	job.recipe = recipe
 	job.count = times
@@ -63,6 +64,7 @@ func cancel(i: int) -> bool:
 			PlayerData.inventory_full.emit(item)
 			return false
 	queue.remove_at(i)
+	PlayerData.add_coins(job.recipe.coin_cost * job.count)
 	for item: ItemData in costs:
 		PlayerData.gained.emit(item, costs[item])
 	queue_changed.emit()
