@@ -32,13 +32,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func can_place(at: Vector2i) -> bool:
-	return world.is_free(at) and world.cell_center(at).distance_to(player.global_position) <= REACH
+	var item := PlayerData.held()
+	var fits: bool = world.can_bridge(at) if item and item.on_water else world.is_free(at)
+	return fits and world.cell_center(at).distance_to(player.global_position) <= REACH
 
 ## Places the selected building at `at`. Returns false if it can't go there.
 func place(at: Vector2i) -> bool:
 	var item := PlayerData.held()
 	if item == null or item.building == null or not can_place(at):
 		return false
+	if item.on_water:  # a bridge block becomes land, there is no building to keep
+		var cells: Array[Vector2i] = [at]
+		world.add_land(cells)
+		PlayerData.inventory.take(PlayerData.selected, 1)
+		return true
 	var b: Building = item.building.instantiate()
 	b.item = item
 	world.buildings.add_child(b)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/bridge_block.tscn" id="1_scn"]
+[ext_resource type="Texture2D" path="res://Tiny Adventure Pack Plus/Other/Misc/Bridge_vertical.png" id="2_ico"]
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="3_scr"]
+
+[resource]
+script = ExtResource("3_scr")
+id = &"bridge_block"
+name = "Bridge Block"
+icon = ExtResource("2_ico")
+description = "Place it on water next to land to turn it into land. Bought at the Market."
+kind = 1
+building = ExtResource("1_scn")
+on_water = true

@@ -9,3 +9,4 @@ id = &"stone"
 name = "Stone"
 icon = ExtResource("1_ofji2")
 description = "Mined from rocks."
+sell_value = 1

@@ -23,7 +23,7 @@ func _ready() -> void:
 			i.data.hide()
 		add_to_group("world")  # machines (the drill) find the grid through this
 
-## Adds land cells (a bridge, kept in island 1's land) and redraws the shoreline and water collision around them.
+## Adds land cells (bridge blocks, kept in island 1's land) and redraws the shoreline and water collision around them.
 func add_land(cells: Array[Vector2i]) -> void:
 	for c in cells:
 		islands[0].data.set_cell(c, 0, Vector2i(2, 0))
@@ -55,6 +55,11 @@ func cell_center(cell: Vector2i) -> Vector2:
 
 func is_land(cell: Vector2i) -> bool:
 	return islands.any(func(i: Node2D) -> bool: return i.data.get_cell_source_id(cell) != -1)
+
+## Water with land on one of its 4 sides: where a bridge block can go.
+func can_bridge(cell: Vector2i) -> bool:
+	return not is_land(cell) and [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].any(
+		func(d: Vector2i) -> bool: return is_land(cell + d))
 
 ## Every land cell of every island.
 func land_cells() -> Array[Vector2i]:

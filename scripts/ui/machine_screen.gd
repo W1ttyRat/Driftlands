@@ -14,6 +14,7 @@ var machine_slots: Array[Control] = []
 
 var _fuel_bar: ProgressBar
 var _progress_bar: ProgressBar
+var _buttons: Array = []  # [Button, cost]
 
 func _ready() -> void:
 	%PickUp.pressed.connect(_pick_up)
@@ -54,6 +55,14 @@ func open_for(m: Building) -> void:
 			col.add_child(_fuel_bar)
 		%Machine.add_child(col)
 
+	_buttons.clear()
+	for a in m.actions():
+		var b := Button.new()
+		b.text = "%s (%d coins)" % [a.text, a.cost]
+		b.pressed.connect(a.call)
+		%Machine.add_child(b)
+		_buttons.append([b, a.cost])
+
 	var to_machine := func(i: int) -> void: PlayerData.inventory.transfer(i, [], m.inventory)
 	for i in range(PlayerData.HOTBAR, PlayerData.HOTBAR + PlayerData.BAG):
 		%Bag.add_child(_slot(PlayerData.inventory, i, false, to_machine))
@@ -87,6 +96,8 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(machine):
 		close_requested.emit()
 		return
+	for b in _buttons:
+		b[0].disabled = PlayerData.coins < b[1]
 	_progress_bar.value = machine.progress()
 	if _fuel_bar:
 		_fuel_bar.value = machine.fuel_left()

@@ -9,3 +9,4 @@ id = &"iron_ingot"
 name = "Iron Ingot"
 icon = ExtResource("1_beyju")
 description = "Smelted from iron ore."
+sell_value = 8

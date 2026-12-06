@@ -12,6 +12,8 @@ const PICK_RECIPE := preload("res://data/recipes/stone_pickaxe.tres")
 const AXE_RECIPE := preload("res://data/recipes/stone_axe.tres")
 const IRON_ORE := preload("res://data/items/iron_ore.tres")
 const GOLD_ORE := preload("res://data/items/gold_ore.tres")
+const MARKET_ITEM := preload("res://data/items/market.tres")
+const BLOCK := preload("res://data/items/bridge_block.tres")
 const INGOT := preload("res://data/items/iron_ingot.tres")
 const FURNACE_ITEM := preload("res://data/items/furnace.tres")
 const FURNACE_RECIPE := preload("res://data/recipes/furnace.tres")
@@ -286,17 +288,43 @@ func test_island_2() -> void:
 		await get_tree().physics_frame
 	var spawner: Node = world.get_node("Spawner")
 	spawner.set_process(false)
-	var bridge: Node = world.get_node("Bridge")
-	var gap: Vector2i = bridge.cells[0]
+	var gap := Vector2i(15, 5)
 	check(not world.is_land(gap) and world.is_land(Vector2i(14, 5)) and world.is_land(Vector2i(20, 5)), "island 2 is separate land across the water")
-	check(not bridge.interact() and not world.is_land(gap), "the bridge needs coins")
-	PlayerData.coins = bridge.cost + 3
-	check(bridge.interact() and PlayerData.coins == 3 and world.is_land(gap), "with coins the bridge is built and paid for")
-	await get_tree().process_frame
-	check(not is_instance_valid(bridge) or bridge.is_queued_for_deletion(), "the sign is gone after building")
+	# The Market sells items for coins and bridge blocks for coins.
+	var market: Node = MARKET_ITEM.building.instantiate()
+	world.buildings.add_child(market)
+	market.global_position = world.cell_center(Vector2i(8, 8))
+	check(market.inventory.accepts(0, GOLD_ORE) and not market.inventory.accepts(0, FURNACE_ITEM), "the market takes only items that sell")
+	PlayerData.coins = 0
+	market.inventory.add(GOLD_ORE, 3)
+	for i in 3:
+		await get_tree().process_frame
+	check(PlayerData.coins == 30 and market.inventory.get_stack(0) == null, "the market pays 10 coins per gold ore")
+	PlayerData.coins = 1
+	check(not market.buy_block() and PlayerData.inventory.count(BLOCK) == 0, "a bridge block needs coins")
+	PlayerData.coins = market.block_cost * 6 + 1
+	for i in 6:
+		market.buy_block()
+	check(PlayerData.inventory.count(BLOCK) == 6 and PlayerData.coins == 1, "bridge blocks are bought for coins")
+	var player: Node2D = world.get_node("Player")
+	var placer: Node = world.get_node("Placer")
+	select_item(BLOCK)
+	player.global_position = world.cell_center(Vector2i(14, 5))
+	check(not placer.can_place(Vector2i(17, 5)), "a bridge block needs land next to it")
+	for x in range(15, 20):
+		player.global_position = world.cell_center(Vector2i(x - 1, 5))
+		check(placer.place(Vector2i(x, 5)), "a bridge block goes on water next to land (%d)" % x)
+	check(PlayerData.inventory.count(BLOCK) == 1 and not placer.can_place(Vector2i(20, 5)), "the blocks are used up and land is not water")
+	await get_tree().physics_frame
+	player.global_position = world.cell_center(Vector2i(14, 5))
+	Input.action_press("move_right")
+	for i in 130:
+		await get_tree().physics_frame
+	Input.action_release("move_right")
+	check(player.global_position.x > world.cell_center(Vector2i(20, 5)).x, "the player walks across the finished bridge")
+	world.get_node("Skeleton").free()  # it would hurt and push the player mid-swing
 	var gold: Array = world.islands[1].objects.get_children().filter(func(n: Node) -> bool: return n.drop == GOLD_ORE)
 	check(gold.size() >= 1, "island 2 has gold rocks")
-	var player: Node2D = world.get_node("Player")
 	reset_player()
 	await stand_next_to(player, gold[0])
 	for i in 4:
