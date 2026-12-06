@@ -34,8 +34,8 @@ The player moves on one grid of islands and does everything with one button: lef
 10. **Respawn (Built).** At 0 hearts you respawn at your base on the starting island with full hearts and keep your inventory. Penalty: you lose 10% of your coins.
 11. **Islands (Built for island 2).** You reach new islands by building a bridge to them. You craft bridge blocks in the crafting menu for coins (2 coins each, 1 s) and place them on water next to land, one block per cell, until the gap is closed (5 blocks to island 2). Island 3 is planned.
 12. **Coins and the Market (Built).** Enemies drop coins. The Market (10 wood + 10 stone) buys items: put a stack in its slot, pick an amount on the slider and press Sell. It pays wood 1, stone 1, iron ore 3, iron ingot 8, gold ore 10 coins each.
-13. **Droids (Planned).** A droid gathers on its island by itself and brings the items to you.
-    - **No screen clutter:** a Droids menu hides, shrinks or recalls them all.
+13. **Droids (Built).** Place a droid on an island and it gathers there by itself: it flies to the nearest tree or rock on that island, hits it once a second, and once it carries 10 items it flies to you and hands them over. With nothing to do it hovers next to you. It flies, blocks nothing and can't be hurt; two droids never work the same tree or rock.
+    - **No screen clutter:** the Droids menu (R) counts your droids per island, shows what they are doing, draws them all Normal, Small or Hidden (hidden ones keep working), and calls them all back into your inventory with what they carry.
 
 ## Goals and end states
 
@@ -52,7 +52,7 @@ You win the prototype by defeating the boss on the third island. You cannot lose
 
 ## Game resources and objects/items
 
-The prototype has 6 resources and 12 craftable items. 11 of the craftables are built; only the droid is left. Numbers for planned items are first proposals for Andre to balance.
+The prototype has 6 resources and 12 craftable items, all 12 built. Numbers for planned items are first proposals for Andre to balance.
 
 **Resources**
 
@@ -80,17 +80,17 @@ The prototype has 6 resources and 12 craftable items. 11 of the craftables are b
 | Iron sword | 3 iron ingots + 2 wood, 4 s | Hand | Kills skeletons in 1 hit; needed to beat the boss | Built |
 | Market | 10 wood + 10 stone, 5 s | Hand | Sells items for coins (slider and Sell button) | Built |
 | Bridge block | 2 coins, 1 s | Hand | Placed on water next to land; 5 make the bridge to island 2 | Built |
-| Droid | 2 iron ingots + 1 gold ingot | Hand | Gathers on its own | Planned |
+| Droid | 2 iron ingots + 1 gold ingot, 6 s | Hand | Gathers on its own island and brings you the items | Built |
 
 **World objects:** trees, rocks, iron rocks and gold rocks can be harvested and grow back. A drill turns any rock next to it into an endless deposit.
 
 ## NPCs and enemies
 
-The prototype has one helper (the droid), one enemy (the skeleton) and one boss (the Stone Golem). Only the skeleton exists today.
+The prototype has one helper (the droid), one enemy (the skeleton) and one boss (the Stone Golem). The droid and the skeleton exist today; the boss is next.
 
 | Character | Where | Behaviour | Health and damage | Drops | Status |
 | --- | --- | --- | --- | --- | --- |
-| Droid (helper) | Follows you; works on the island where you place it | Walks to the nearest tree or rock, gathers it, carries up to 10 items back to you, repeats. Hidden, shrunk or recalled from the Droids menu | Can't be hurt | — | Planned |
+| Droid (helper) | Works on the island where you place it; idle, it hovers next to you | Flies to the nearest tree or rock on its island, hits it once a second, brings you 10 items at a time, repeats. Shrunk, hidden or called back from the Droids menu (R) | Can't be hurt | — | Built |
 | Skeleton (enemy) | Spawns on any land, bridges included; starts on island 2 around the gold rocks | Wanders. Within 5 cells it chases you; touching you costs 1 heart, then it backs off 1 s | 3 hits by hand, 2 with a stone sword, 1 with an iron sword | 2–4 coins | Built |
 | Stone Golem (boss) | Island 3, alone in an arena | Slams the ground (a telegraphed circle, 2 hearts); throws rocks at you; at half health calls 2 skeletons | 30 health; only the iron sword (3 per hit) hurts it | Golem core (the win) and 50 coins | Planned |
 
@@ -108,7 +108,7 @@ In the prototype you unlock abilities through items, not skill points. Each new 
 | Automation | 3 iron ingots for a drill | Endless ore with no clicking | Built |
 | Selling | Build a Market | Turn spare items into coins | Built |
 | New island | Coins for a bridge | Reach island 2 (gold, skeletons), then island 3 (the boss) | Planned |
-| Helpers | A gold ingot for a droid | Gathering happens without you | Planned |
+| Helpers | A gold ingot for a droid | Gathering happens without you | Built |
 | Boss fight | Craft an iron sword | Damage the Stone Golem | Planned |
 | Skill trees | XP from gathering and combat | Boost gathering, combat or automation | After the prototype |
 
@@ -134,15 +134,15 @@ The resource you gather by hand in one stage is automated in the next. Iron ore 
 
 ## Prototype status
 
-4 of the 7 MVP goals are done: the inventory, crafting, the automation chain and respawn are on `main`.
+5 of the 7 MVP goals are done: the inventory, crafting, the automation chain, respawn and the droid are on `main`.
 
 | MVP goal (one-pager) | Status |
 | --- | --- |
 | Basic inventory with sorting and stacking | Done |
-| 5–6 resources and about 10 craftables | 4 resources (wood, stone, iron ore, gold ore) and 11 craftables done |
+| 5–6 resources and about 10 craftables | 4 resources (wood, stone, iron ore, gold ore) and 12 craftables done |
 | One working automation chain (drill → furnace → ingots) | Done |
 | 2–3 islands | 2 islands (a bridge for coins) |
-| One droid with "no screen clutter" | Not started |
+| One droid with "no screen clutter" | Done |
 | 1 basic enemy and 1 boss | Skeleton done, boss not started |
 | Respawn at base on death | Done |
 
@@ -151,7 +151,7 @@ The resource you gather by hand in one stage is automated in the next. Iron ore 
 - [x] Health, the skeleton chasing and hitting you, respawn at base
 - [ ] Coins, the Market (done) and berries
 - [x] Island 2 with gold rocks, the bridge and skeletons (gold ingot and iron gear done too)
-- [ ] The droid and the Droids menu
+- [x] The droid and the Droids menu
 - [ ] Island 3 and the Stone Golem, and the win screen
 
 **Not built yet, carried over from the old build plan** (small gaps, not MVP goals):

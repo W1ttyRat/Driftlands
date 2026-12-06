@@ -26,6 +26,8 @@ const IRON_PICK := preload("res://data/items/iron_pickaxe.tres")
 const IRON_SWORD := preload("res://data/items/iron_sword.tres")
 const IRON_PICK_RECIPE := preload("res://data/recipes/iron_pickaxe.tres")
 const IRON_SWORD_RECIPE := preload("res://data/recipes/iron_sword.tres")
+const DROID_ITEM := preload("res://data/items/droid.tres")
+const DROID_RECIPE := preload("res://data/recipes/droid.tres")
 
 var failures := 0
 var checks := 0
@@ -51,6 +53,7 @@ func _ready() -> void:
 	test_iron_gold_gear()
 	await test_mobs()
 	await test_island_2()
+	await test_droids()
 	await test_world()
 	check(world_done, "the world play-through ran to the end (no script error)")
 	print("%d/%d checks passed" % [checks - failures, checks])
@@ -416,6 +419,120 @@ func test_island_2() -> void:
 	world.queue_free()
 	await get_tree().process_frame
 	PlayerData.coins = 0
+
+# --- Droids ----------------------------------------------------------------
+
+func droid_count() -> int:
+	return get_tree().get_nodes_in_group("droids").size()
+
+func test_droids() -> void:
+	reset_player()
+	Droid.view = Droid.View.NORMAL
+	var world: Node = load("res://scenes/world.tscn").instantiate()
+	add_child(world)
+	for i in 5:
+		await get_tree().physics_frame
+	world.get_node("Spawner").set_process(false)
+	for m in get_tree().get_nodes_in_group("mobs"):
+		m.free()
+	var player: Node2D = world.get_node("Player")
+	var placer: Node = world.get_node("Placer")
+	var hud: CanvasLayer = world.get_node("HUD")
+	var shots := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shots="):
+			shots = arg.trim_prefix("--shots=")
+
+	# Craft one: 2 iron ingots + 1 gold ingot, Machines tab.
+	check(Crafting.BOOK.recipes.has(DROID_RECIPE) and DROID_RECIPE.category == Recipe.Category.MACHINES, "the droid is in the Machines tab")
+	PlayerData.give(INGOT, 4)
+	PlayerData.give(GOLD_INGOT, 2)
+	check(Crafting.enqueue(DROID_RECIPE, 2), "queue 2 droids")
+	for i in 13:
+		Crafting._process(1.0)
+	check(PlayerData.inventory.count(DROID_ITEM) == 2 and PlayerData.inventory.count(INGOT) == 0, "2 droids crafted")
+
+	# Place one: it works on the island it was placed on. The placement ghost does nothing.
+	select_item(DROID_ITEM)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	check(placer.ghost != null and droid_count() == 0, "a droid in hand shows a ghost, which is not a working droid")
+	var home: Vector2i = world.cell_at(player.global_position)
+	var cell := free_cell_near(world, placer, home)
+	check(placer.place(cell) and droid_count() == 1 and PlayerData.inventory.count(DROID_ITEM) == 1, "place a droid")
+	var d1: Droid = get_tree().get_nodes_in_group("droids")[0]
+	check(d1.island == world.islands[0] and d1.get_parent() == world.droids and world.building_at(cell) == null, "it works island 1 and is not a building on its cell")
+	check(world.is_free(cell), "it blocks nothing")
+
+	# It gathers on its own and brings what it gets to the player.
+	var gathered := func() -> int: return PlayerData.inventory.count(WOOD) + PlayerData.inventory.count(STONE) + PlayerData.inventory.count(IRON_ORE)
+	await fast_until(func() -> bool: return d1.state == Droid.State.GATHER, 20000)
+	check(d1.state == Droid.State.GATHER and d1.target.get_parent() == world.islands[0].objects, "it flies to a tree or rock on its island and works on it")
+	await fast_until(func() -> bool: return gathered.call() > 0, 60000)
+	check(gathered.call() >= Droid.CAPACITY, "it brings the player a full load (%d items)" % gathered.call())
+	check(d1.carried.is_empty(), "it hands over everything it carried")
+
+	# A second droid never works the same tree or rock.
+	select_item(DROID_ITEM)
+	player.global_position = d1.global_position
+	cell = free_cell_near(world, placer, world.cell_at(player.global_position))
+	check(placer.place(cell) and droid_count() == 2, "place a second droid")
+	var d2: Droid = get_tree().get_nodes_in_group("droids").filter(func(d: Node) -> bool: return d != d1)[0]
+	await fast_until(func() -> bool: return d1.state == Droid.State.GATHER and d2.state == Droid.State.GATHER, 20000)
+	check(d1.target != null and d2.target != null and d1.target != d2.target, "two droids work different trees or rocks")
+
+	# The Droids menu: R opens it, it counts them, and Small / Hidden apply to all of them.
+	hud._input(action_event("droids"))
+	await get_tree().process_frame
+	var menu: Control = hud.get_node("DroidsScreen")
+	check(menu.visible and PlayerData.menu_open, "R opens the Droids menu")
+	check((menu.find_child("Summary", true, false) as Label).text == "2 droids: 2 on island 1", "it counts the droids per island")
+	check((menu.find_child("List", true, false) as Label).text.contains("gathering"), "it says what they are doing")
+	(menu.find_child("Small", true, false) as Button).button_pressed = true
+	await get_tree().process_frame
+	check(Droid.view == Droid.View.SMALL and d1.scale == Vector2(0.5, 0.5) and d2.scale == Vector2(0.5, 0.5), "Small shrinks every droid")
+	if shots != "":
+		hud._input(action_event("droids"))
+		await get_tree().process_frame
+		await save_shot(shots + "/droids_world.png")
+		hud._input(action_event("droids"))
+		await get_tree().process_frame
+		await save_shot(shots + "/droids_menu.png")
+	(menu.find_child("Hidden", true, false) as Button).button_pressed = true
+	await get_tree().process_frame
+	check(not d1.visible and not d2.visible, "Hidden hides every droid")
+	var before: int = gathered.call()
+	await fast_until(func() -> bool: return gathered.call() > before, 60000)
+	check(gathered.call() > before, "hidden droids keep working")
+	(menu.find_child("Normal", true, false) as Button).button_pressed = true
+	await get_tree().process_frame
+	check(d1.visible and d1.scale == Vector2.ONE, "Normal shows them again")
+
+	# Call all back: refused while they don't fit, then they come home with what they carry.
+	var inv := PlayerData.inventory
+	var filled: Array[int] = []
+	for i in inv.size():
+		if inv.get_stack(i) == null:
+			inv.slots[i] = ItemStack.new(AXE)
+			filled.append(i)
+	(menu.find_child("Recall", true, false) as Button).pressed.emit()
+	await fast_until(func() -> bool: return d1.global_position.distance_to(player.global_position) <= Droid.HAND_OVER, 20000)
+	for i in 30:
+		await get_tree().process_frame
+	check(droid_count() == 2 and is_instance_valid(d1) and d1.state == Droid.State.RECALL, "with a full inventory they wait instead of vanishing")
+	for i in filled:
+		inv.slots[i] = null
+	inv.changed.emit()
+	await fast_until(func() -> bool: return droid_count() == 0, 20000)
+	check(droid_count() == 0 and inv.count(DROID_ITEM) == 2, "once there is room, both droids are back in the inventory")
+	check((menu.find_child("Recall", true, false) as Button).disabled, "Call all back is greyed out with no droids")
+	hud._input(action_event("droids"))
+	await get_tree().process_frame
+	check(not menu.visible and not PlayerData.menu_open, "R closes the Droids menu")
+	Droid.view = Droid.View.NORMAL
+	world.queue_free()
+	await get_tree().process_frame
+	reset_player()
 
 # --- In the real world scene -----------------------------------------------
 

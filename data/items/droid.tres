@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/icons/droid.png" id="1_dicon"]
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="2_item"]
+[ext_resource type="PackedScene" path="res://scenes/droid.tscn" id="3_scene"]
+
+[resource]
+script = ExtResource("2_item")
+id = &"droid"
+name = "Droid"
+icon = ExtResource("1_dicon")
+description = "Place it on an island: it chops and mines there by itself and brings you what it gathers."
+kind = 1
+max_stack = 10
+building = ExtResource("3_scene")

@@ -46,9 +46,13 @@ func place(at: Vector2i) -> bool:
 		world.add_land(cells)
 		PlayerData.inventory.take(PlayerData.selected, 1)
 		return true
-	var b: Building = item.building.instantiate()
+	var b: Node2D = item.building.instantiate()
 	b.item = item
-	world.buildings.add_child(b)
+	if b is Droid:  # it moves, so it is not a building on a cell: it lives under Droids and works this island
+		world.droids.add_child(b)
+		b.start(world.island_at(at))
+	else:
+		world.buildings.add_child(b)
 	b.global_position = world.cell_center(at)
 	PlayerData.inventory.take(PlayerData.selected, 1)
 	return true

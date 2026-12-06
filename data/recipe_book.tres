@@ -13,7 +13,8 @@
 [ext_resource type="Resource" path="res://data/recipes/gold_ingot.tres" id="10_gold"]
 [ext_resource type="Resource" path="res://data/recipes/iron_pickaxe.tres" id="11_ipick"]
 [ext_resource type="Resource" path="res://data/recipes/iron_sword.tres" id="12_isword"]
+[ext_resource type="Resource" path="res://data/recipes/droid.tres" id="13_droid"]
 
 [resource]
 script = ExtResource("5_4iykd")
-recipes = Array[ExtResource("1_1rcqx")]([ExtResource("2_c73sh"), ExtResource("3_ty0xj"), ExtResource("4_bokbn"), ExtResource("11_ipick"), ExtResource("12_isword"), ExtResource("5_ty0xj"), ExtResource("6_bokbn"), ExtResource("10_gold"), ExtResource("7_bokbn"), ExtResource("8_mkt"), ExtResource("9_blk")])
+recipes = Array[ExtResource("1_1rcqx")]([ExtResource("2_c73sh"), ExtResource("3_ty0xj"), ExtResource("4_bokbn"), ExtResource("11_ipick"), ExtResource("12_isword"), ExtResource("5_ty0xj"), ExtResource("6_bokbn"), ExtResource("10_gold"), ExtResource("7_bokbn"), ExtResource("13_droid"), ExtResource("8_mkt"), ExtResource("9_blk")])
