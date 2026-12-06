@@ -46,7 +46,7 @@ Windows note: the project is set to Direct3D 12 (`project.godot`, `rendering_dev
 | `scripts/items/` | `ItemData`, `Recipe`, `RecipeBook` (resource types), `Inventory` and `ItemStack` (slot logic, reusable for chests and machines later) |
 | `scripts/ui/`, `scenes/ui/` | Slot, slot grid, inventory screen, crafting screen, crafting queue, machine screen (shared by all machines), and `theme.tres` (all UI colours and fonts) |
 | `data/items/`, `data/recipes/`, `data/recipe_book.tres` | One `.tres` per item and per recipe; the book lists which recipes the crafting menu shows |
-| `art/` | `icons/` 16x16 item icons, `buildings/` (furnace and drill strips: off + 2 working frames), `resources/` (iron rock). All of these are placeholders except the stone and sword icons, which come from the pack |
+| `art/` | `icons/` 16x16 item icons (gold ore and gold rock are recolors of the pack rocks), `buildings/` (furnace and drill strips: off + 2 working frames), `resources/` (iron and gold rock). All of these are placeholders except the stone and sword icons, which come from the pack |
 | `tests/` | Automated checks (see below) |
 | `shaders/outline.gdshader` | Hover highlight |
 | `tileset.tres` | Ground tiles with water collision, plus the scene tiles: 1 tree, 2 rock, 3 iron rock, 4 gold rock |

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/hittable.gd" id="1_hit"]
-[ext_resource type="Texture2D" path="res://art/resources/iron_rock.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://art/resources/gold_rock.png" id="2_tex"]
 [ext_resource type="Resource" path="res://data/items/gold_ore.tres" id="3_drop"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_gold"]
