@@ -39,6 +39,7 @@ func _ready() -> void:
 	test_crafting_queue()
 	test_slot_rules()
 	await test_furnace()
+	await test_mobs()
 	await test_world()
 	check(world_done, "the world play-through ran to the end (no script error)")
 	print("%d/%d checks passed" % [checks - failures, checks])
@@ -224,6 +225,50 @@ func test_furnace() -> void:
 	check(not is_instance_valid(f), "the picked-up furnace is gone")
 	reset_player()
 
+# --- Mobs ----------------------------------------------------------------
+
+func test_mobs() -> void:
+	reset_player()
+	PlayerData.coins = 0
+	var world: Node = load("res://scenes/world.tscn").instantiate()
+	add_child(world)
+	for i in 5:
+		await get_tree().physics_frame
+	world.get_node("Spawner").set_process(false)
+	var player: Node2D = world.get_node("Player")
+	var mob: Node2D = world.get_node("Skeleton")
+	world.objects.clear()  # trees and rocks would block the straight path
+	await get_tree().physics_frame
+	player.global_position = mob.global_position + Vector2(-40, 0)  # the skeleton stands at the east shore
+	var start := mob.global_position.distance_to(player.global_position)
+	for i in 30:
+		await get_tree().physics_frame
+	check(mob.global_position.distance_to(player.global_position) < start - 10, "a skeleton in sight chases the player")
+	for i in 120:
+		await get_tree().physics_frame
+	check(PlayerData.health < PlayerData.MAX_HEALTH, "a skeleton touching the player costs hearts")
+	check(PlayerData.health >= PlayerData.MAX_HEALTH - 2, "hearts are lost one per second at most (grace period)")
+	# Dying: back at the spawn point with full hearts and 10% fewer coins.
+	PlayerData.coins = 50
+	player.invulnerable = 0.0
+	PlayerData.health = 1
+	player.hurt(mob.global_position)
+	check(PlayerData.health == PlayerData.MAX_HEALTH and PlayerData.coins == 45, "dying refills hearts and costs 10% of the coins")
+	check(player.global_position == player.spawn_point, "dying sends the player back to the base")
+	# Killing it drops 2-4 coins that the player picks up.
+	PlayerData.coins = 0
+	player.global_position = mob.global_position
+	mob.take_hit(3)
+	for i in 90:
+		await get_tree().physics_frame
+	check(PlayerData.coins >= 2 and PlayerData.coins <= 4, "a dead skeleton drops 2-4 coins the player picks up (got %d)" % PlayerData.coins)
+	check(not is_instance_valid(mob) or mob.is_queued_for_deletion(), "the skeleton is gone")
+	var spawner: Node = world.get_node("Spawner")
+	check(spawner.spawn_mob() and get_tree().get_nodes_in_group("mobs").size() == 1, "the spawner puts a new skeleton on the island")
+	world.queue_free()
+	await get_tree().process_frame
+	PlayerData.coins = 0
+
 # --- In the real world scene -----------------------------------------------
 
 func swing(player: Node, face: String) -> void:
@@ -245,6 +290,7 @@ func test_world() -> void:
 	var player: Node2D = world.get_node("Player")
 	var hud: CanvasLayer = world.get_node("HUD")
 	world.get_node("Spawner").set_process(false)  # regrowth is tested on its own below
+	world.get_node("Skeleton").free()  # mobs have their own test; here they would hurt the player mid-test
 	var objects: TileMapLayer = world.get_node("Objects")
 	var trees: Array = objects.get_children().filter(func(n: Node) -> bool: return n.drop == WOOD)
 	var rocks: Array = objects.get_children().filter(func(n: Node) -> bool: return n.drop == STONE)

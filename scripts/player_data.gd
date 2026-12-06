@@ -3,6 +3,10 @@ extends Node
 ## player, the HUD and (later) machines. Slots 0..HOTBAR-1 are the hotbar, the rest the bag.
 
 signal selected_changed
+signal health_changed
+signal coins_changed
+## The player ran out of hearts and was sent back to the base; `lost` coins were taken.
+signal died(lost: int)
 signal gained(item: ItemData, amount: int)
 signal inventory_full(item: ItemData)
 ## A building with a menu (the furnace) was clicked; the HUD opens its screen.
@@ -10,9 +14,12 @@ signal machine_opened(machine: Node)
 
 const HOTBAR := 8
 const BAG := 24
+const MAX_HEALTH := 5
 
 var inventory := Inventory.new(HOTBAR + BAG)
 var selected := 0
+var health := MAX_HEALTH
+var coins := 0
 ## The inventory or crafting screen is open: the player stands still (typing in search must not walk).
 var menu_open := false
 
@@ -45,6 +52,24 @@ func give(item: ItemData, amount := 1) -> int:
 func held() -> ItemData:
 	var s := inventory.get_stack(selected)
 	return s.item if s else null
+
+func add_coins(n: int) -> void:
+	coins += n
+	coins_changed.emit()
+
+## Returns true when that was the last heart (health is then already refilled, 10% of coins lost).
+func damage(n := 1) -> bool:
+	health = maxi(health - n, 0)
+	if health > 0:
+		health_changed.emit()
+		return false
+	var lost := coins / 10
+	coins -= lost
+	health = MAX_HEALTH
+	health_changed.emit()
+	coins_changed.emit()
+	died.emit(lost)
+	return true
 
 func select(i: int) -> void:
 	selected = posmod(i, HOTBAR)
