@@ -122,4 +122,5 @@ func info() -> String:
 			if item.fuel_time > 0.0 and not line in fuels:
 				fuels.append(line)
 	return "Smelts: %s
-Fuel: %s" % [", ".join(smelts), ", ".join(fuels)]
+Fuel: %s
+Take the result: Shift+click the Output slot, or drag it out." % [", ".join(smelts), ", ".join(fuels)]

@@ -13,6 +13,7 @@ extends CanvasLayer
 @onready var menus: Array[Control] = [inventory, crafting, machine, droids, win]
 var boss_bar: Control
 var _boss_value: ProgressBar
+var controls_hint: Control
 
 func _ready() -> void:
 	for m in menus:
@@ -21,8 +22,16 @@ func _ready() -> void:
 		machine.open_for(m)
 		open(machine))
 	machine.close_requested.connect(open.bind(null))
-	PlayerData.gained.connect(func(item: ItemData, n: int) -> void: toast("+%d %s" % [n, item.name]))
+	PlayerData.gained.connect(func(item: ItemData, n: int) -> void:
+		var p := get_tree().get_first_node_in_group("player") as Node2D
+		if p:
+			FloatText.spawn(p, p.global_position + Vector2(0, -22), "+%d" % n, item.icon, Color(0.7, 1.0, 0.7))
+		else:
+			toast("+%d %s" % [n, item.name])
+		if item.on_water:
+			toast("Put it in your hotbar, then place it on water next to land"))
 	_build_status()
+	_build_controls_hint()
 	PlayerData.died.connect(func(lost: int) -> void: toast("You died, back at base (-%d coins)" % lost))
 	PlayerData.inventory_full.connect(func(_item: ItemData) -> void: toast("Inventory full!"))
 	PlayerData.notice.connect(toast)
@@ -32,6 +41,38 @@ func _ready() -> void:
 		PlayerData.notice.disconnect(toast)
 		PlayerData.won.disconnect(_on_won))
 	_build_boss_bar()
+
+## Inventory and crafting buttons, bottom left, so new players find them (they also have hotkeys).
+func _build_controls_hint() -> void:
+	var box := HBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 16)
+	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(box)
+	for b in [
+		["res://Tiny Adventure Pack Plus/Other/Misc/Chest.png", "Inventory (Tab)", "Tab", inventory],
+		["res://art/icons/stone_pickaxe.png", "Crafting (Q)", "Q", crafting],
+		["res://art/icons/droid.png", "Droids (R)", "R", droids]]:
+		var col := VBoxContainer.new()
+		var btn := Button.new()
+		btn.icon = load(b[0])
+		if b[2] == "Tab":  # Chest.png is a sprite sheet: use its first (closed) frame
+			var frame := AtlasTexture.new()
+			frame.atlas = btn.icon
+			frame.region = Rect2(0, 0, 16, 16)
+			btn.icon = frame
+		btn.expand_icon = true
+		btn.custom_minimum_size = Vector2(56, 56)
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.tooltip_text = b[1]
+		btn.pressed.connect(toggle.bind(b[3]))
+		var key := Label.new()
+		key.text = b[2]
+		key.theme_type_variation = &"Hint"
+		key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(btn)
+		col.add_child(key)
+		box.add_child(col)
+	controls_hint = box
 
 ## Hearts and the coin counter, top left.
 func _build_status() -> void:
@@ -129,6 +170,7 @@ func open(menu: Control) -> void:
 		m.visible = m == menu
 	hotbar.visible = menu != inventory and menu != machine  # those screens have their own hotbar
 	PlayerData.menu_open = menu != null
+	controls_hint.visible = menu == null
 
 func toast(text: String) -> void:
 	var label := Label.new()
