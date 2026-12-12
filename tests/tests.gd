@@ -373,6 +373,8 @@ func test_island_2() -> void:
 	(ui.get_child(2) as Button).pressed.emit()
 	check(PlayerData.coins == 30 and market.inventory.count(GOLD_ORE) == 2, "Sell pays the chosen amount and keeps the rest")
 	check(not market.sell(9) and PlayerData.coins == 30, "selling more than is there is refused")
+	(ui.get_child(3) as Button).pressed.emit()
+	check(PlayerData.coins == 50 and market.inventory.get_stack(0) == null, "Sell all pays for the whole stack")
 	ui.queue_free()
 	PlayerData.coins = 1
 	check(not Crafting.can_queue(BLOCK_RECIPE, 1), "a bridge block needs 2 coins")
