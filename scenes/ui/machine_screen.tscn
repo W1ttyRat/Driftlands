@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/machine_screen.gd" id="1_machine"]
+[ext_resource type="Texture2D" path="res://art/icons/pick_up.png" id="2_pickup"]
 
 [node name="MachineScreen" type="Control"]
 layout_mode = 3
@@ -39,19 +40,21 @@ theme_override_constants/separation = 10
 [node name="Top" type="HBoxContainer" parent="Center/Panel/Layout"]
 layout_mode = 2
 
+[node name="PickUp" type="Button" parent="Center/Panel/Layout/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Pick up this machine, with everything in it, into your inventory."
+icon = ExtResource("2_pickup")
+expand_icon = true
+
 [node name="Title" type="Label" parent="Center/Panel/Layout/Top"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"Title"
 text = "Machine"
-
-[node name="PickUp" type="Button" parent="Center/Panel/Layout/Top"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-tooltip_text = "Put it and everything in it back in your inventory."
-text = "Pick up"
 
 [node name="Machine" type="HBoxContainer" parent="Center/Panel/Layout"]
 unique_name_in_owner = true
