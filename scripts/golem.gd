@@ -148,6 +148,7 @@ func take_hit(dmg := 1) -> void:
 		create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.15)
 		if _hint_left <= 0.0:
 			PlayerData.notice.emit("Clink! Only an iron sword hurts the Golem.")
+			FloatText.spawn(self, global_position + Vector2(0, -40), "Needs", load("res://art/icons/iron_sword.png"), Color(1.0, 0.55, 0.45))
 			_hint_left = 4.0
 		return
 	hits -= dmg

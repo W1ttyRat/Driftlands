@@ -7,6 +7,7 @@ const SELL := 0
 var _slider: HSlider
 var _label: Label
 var _button: Button
+var _all_button: Button
 
 func _init() -> void:
 	inventory = Inventory.new(1)
@@ -26,7 +27,10 @@ func controls() -> Control:
 	_button = Button.new()
 	_button.text = "Sell"
 	_button.pressed.connect(func() -> void: sell(int(_slider.value)))
-	for c in [_slider, _label, _button]:
+	_all_button = Button.new()
+	_all_button.text = "Sell all"
+	_all_button.pressed.connect(func() -> void: sell(inventory.get_stack(SELL).count))
+	for c in [_slider, _label, _button, _all_button]:
 		box.add_child(c)
 	return box
 
@@ -37,6 +41,7 @@ func _process(_delta: float) -> void:
 	_slider.max_value = maxi(s.count if s else 1, 1)
 	_slider.editable = s != null and s.count > 1
 	_button.disabled = s == null
+	_all_button.disabled = s == null
 	if s == null:
 		_label.text = "Nothing to sell"
 		return
