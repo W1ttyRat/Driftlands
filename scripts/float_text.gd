@@ -10,7 +10,7 @@ static func spawn(parent: Node2D, at: Vector2, text: String, icon: Texture2D = n
 	f.z_index = 20
 	parent.get_parent().add_child(f)
 	f.add_to_group("float_text")
-	f.global_position = at - Vector2(0, 11.0 * (parent.get_tree().get_nodes_in_group("float_text").size() - 1))
+	f.global_position = at - Vector2(0, 15.0 * (parent.get_tree().get_nodes_in_group("float_text").size() - 1))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 2)
 	var label := Label.new()

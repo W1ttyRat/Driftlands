@@ -14,6 +14,7 @@ extends CanvasLayer
 var boss_bar: Control
 var _boss_value: ProgressBar
 var controls_hint: Control
+var _water_tip_shown := false
 
 func _ready() -> void:
 	for m in menus:
@@ -28,7 +29,8 @@ func _ready() -> void:
 			FloatText.spawn(p, p.global_position + Vector2(0, -22), "+%d" % n, item.icon, Color(0.7, 1.0, 0.7))
 		else:
 			toast("+%d %s" % [n, item.name])
-		if item.on_water:
+		if item.on_water and not _water_tip_shown:
+			_water_tip_shown = true
 			toast("Put it in your hotbar, then place it on water next to land"))
 	_build_status()
 	_build_controls_hint()
@@ -47,6 +49,7 @@ func _build_controls_hint() -> void:
 	var box := HBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 16)
 	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	box.mouse_filter = Control.MOUSE_FILTER_STOP  # clicks on key labels and gaps must not reach the game
 	add_child(box)
 	for b in [
 		["res://Tiny Adventure Pack Plus/Other/Misc/Chest.png", "Inventory (Tab)", "Tab", inventory],
